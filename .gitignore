@@ -1,0 +1,16 @@
+# Dependencies & Environments
+node_modules/
+assets/venv/
+assets/venv-yt/
+scraper/
+r2g-website/
+HS/
+*.log
+
+# OS & Temp
+.DS_Store
+Thumbs.db
+*.pyc
+__pycache__/
+assets/test_screenshot.png
+index.backup.html

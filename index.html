@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#000000">
+    <title>R2G Services Ltd — Global Event Curation &amp; Artist Management</title>
+    <meta name="description" content="R2G Services Ltd is a global event curation, artist booking, and tour management company dedicated to shaping exceptional electronic music experiences across India and beyond.">
+    
+    <!-- Standardized Business & Geographic Meta Tags -->
+    <meta property="og:site_name" content="R2G Services Ltd">
+    <meta property="og:title" content="R2G Services Ltd — Rave to Grave">
+    <meta property="og:description" content="Global event curation, artist booking, and tour management. Visuals and Sound, Curated for the Dancefloor.">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="en_US">
+    <meta name="geo.region" content="IN">
+    <meta name="geo.placename" content="Mumbai, Bangalore, Hyderabad, Goa, London">
+    <meta name="twitter:card" content="summary_large_image">
+    
+    <link rel="stylesheet" href="css/style.css">
+    
+    <!-- Three.js & GLTFLoader for Active Theory 3D Metallic Emblem -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+
+    <style>
+        /* ── Active Theory 3D Metallic Rotating Emblem Canvas ── */
+        #webgl-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 1;
+            display: block;
+            opacity: 1.0;
+            transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: opacity, transform;
+        }
+
+        /* Hero configuration: Logo as Main Image */
+        .hero {
+            position: relative;
+            background: transparent !important;
+            min-height: 95vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            display: none !important;
+        }
+
+        .hero-overlay,
+        .hero-grid-overlay {
+            display: none !important;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            max-width: 900px;
+            padding: 0 1.5rem;
+        }
+
+        .hero-brand {
+            font-size: clamp(2.75rem, 8vw, 5.5rem);
+            font-weight: 700;
+            letter-spacing: -0.04em;
+            text-shadow: 0 0 45px rgba(255, 255, 255, 0.2);
+            margin-bottom: 0.5rem;
+        }
+
+        .hero-tagline {
+            font-size: clamp(0.95rem, 2vw, 1.25rem);
+            color: var(--white);
+            margin-bottom: 0.5rem;
+        }
+
+        /* ── 7 Core Services Grid ── */
+        .services-section {
+            position: relative;
+            z-index: 5;
+            background: transparent !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            border-top: 1px solid var(--grey-border);
+        }
+
+        .services-grid-7 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 1.75rem;
+            margin-top: 3.5rem;
+        }
+
+        .service-card {
+            background: rgba(18, 18, 22, 0.75);
+            border: 1px solid var(--grey-border);
+            padding: 2.25rem 2rem;
+            border-radius: 3px;
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, var(--red) 0%, transparent 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .service-card:hover {
+            border-color: rgba(255, 255, 255, 0.25);
+            transform: translateY(-4px);
+            background: rgba(26, 26, 32, 0.92);
+        }
+
+        .service-card:hover::before {
+            opacity: 1;
+        }
+
+        .service-card-num {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--red);
+            letter-spacing: 0.15em;
+            margin-bottom: 1.25rem;
+        }
+
+        .service-card h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            margin-bottom: 0.75rem;
+            color: var(--white);
+        }
+
+        .service-card p {
+            font-size: 0.9rem;
+            color: var(--grey-light);
+            line-height: 1.65;
+        }
+
+        /* ── Content Sections (Events, Roster, Gallery, About) ── */
+        section {
+            position: relative;
+            z-index: 5;
+            background: transparent !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            border-top: 1px solid var(--grey-border);
+        }
+
+        /* ── Roster & Calendar Specifics ── */
+        .roster-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 3.5rem;
+        }
+
+        .roster-card {
+            background: var(--dark-card);
+            border: 1px solid var(--grey-border);
+            border-radius: 4px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+        }
+
+        .roster-card:hover {
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-4px);
+        }
+
+        .roster-thumb {
+            height: 280px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            background-color: #15151a;
+        }
+
+        .roster-thumb::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(0deg, rgba(17,17,17,1) 0%, rgba(17,17,17,0.1) 60%);
+        }
+
+        .roster-body {
+            padding: 1.5rem;
+        }
+
+        .roster-tag {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--red);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            margin-bottom: 0.4rem;
+        }
+
+        .roster-name {
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--white);
+        }
+
+        .roster-desc {
+            font-size: 0.875rem;
+            color: var(--grey-light);
+            line-height: 1.6;
+            margin-bottom: 1.25rem;
+        }
+
+        /* Tour Calendar Table */
+        .tour-calendar-wrap {
+            margin-top: 4.5rem;
+            background: rgba(18, 18, 22, 0.7);
+            border: 1px solid var(--grey-border);
+            border-radius: 4px;
+            padding: 2.5rem;
+        }
+
+        .calendar-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1.5rem;
+        }
+
+        .calendar-table th {
+            text-align: left;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--grey-mid);
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--grey-border);
+        }
+
+        .calendar-table td {
+            padding: 1.25rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.9rem;
+            color: var(--white);
+        }
+
+        .calendar-table tr:hover td {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .calendar-date {
+            font-family: var(--font-mono);
+            font-weight: 600;
+            color: var(--red);
+        }
+
+        /* Interactive Artist & Club Request Card */
+        .request-module {
+            margin-top: 3.5rem;
+            background: linear-gradient(135deg, rgba(26, 26, 32, 0.8) 0%, rgba(18, 18, 22, 0.9) 100%);
+            border: 1px solid var(--grey-border);
+            border-radius: 4px;
+            padding: 3rem 2.5rem;
+            position: relative;
+        }
+
+        .request-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .request-input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .request-input-group label {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--grey-light);
+        }
+
+        .request-input, .request-select {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--grey-border);
+            color: var(--white);
+            padding: 0.85rem 1rem;
+            font-family: var(--font-sans);
+            font-size: 0.9rem;
+            border-radius: 2px;
+            transition: border-color 0.2s;
+        }
+
+        .request-input:focus, .request-select:focus {
+            outline: none;
+            border-color: var(--red);
+        }
+
+        .btn-request {
+            display: inline-block;
+            background: var(--white);
+            color: var(--black);
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            padding: 1rem 2rem;
+            border-radius: 2px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1.5rem;
+            text-align: center;
+        }
+
+        .btn-request:hover {
+            background: var(--red);
+            color: var(--white);
+            transform: translateY(-2px);
+        }
+
+        /* Lightbox Modal */
+        .lightbox-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.94);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .lightbox-modal.active { display: flex; }
+
+        .lightbox-content {
+            max-width: 950px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+        }
+
+        .lightbox-img {
+            max-width: 100%;
+            max-height: 75vh;
+            border-radius: 3px;
+            border: 1px solid var(--grey-border);
+            object-fit: contain;
+        }
+
+        .lightbox-caption {
+            margin-top: 1.5rem;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--red);
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 2.5rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 850px) {
+            .request-grid { grid-template-columns: 1fr; }
+            .calendar-table { display: block; overflow-x: auto; }
+            .tour-calendar-wrap { padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body class="noise-overlay">
+
+    <!-- Active Theory 3D Metallic Emblem Background Canvas -->
+    <canvas id="webgl-canvas" aria-hidden="true"></canvas>
+
+    <!-- ═══ LOADING SCREEN ═══ -->
+    <div class="loader" id="loader">
+        <div class="loader-logo">R2G</div>
+        <div class="loader-bar"><div class="loader-bar-fill" id="loaderFill"></div></div>
+        <p class="loader-pct" id="loaderPct">000</p>
+    </div>
+
+    <!-- ═══ NAVBAR ═══ -->
+    <nav class="navbar" id="navbar">
+        <div class="ticker-wrap">
+            <div class="ticker-track">
+                <span>Visuals and Sound, Curated for the Dancefloor<span class="ticker-dot">·</span></span>
+                <span>Event Curation · Artist Booking · Tour Management<span class="ticker-dot">·</span></span>
+                <span>India &amp; Beyond — Rave2grave!<span class="ticker-dot">·</span></span>
+                <span>Visuals and Sound, Curated for the Dancefloor<span class="ticker-dot">·</span></span>
+                <span>Event Curation · Artist Booking · Tour Management<span class="ticker-dot">·</span></span>
+                <span>India &amp; Beyond — Rave2grave!<span class="ticker-dot">·</span></span>
+                <span>Visuals and Sound, Curated for the Dancefloor<span class="ticker-dot">·</span></span>
+                <span>Event Curation · Artist Booking · Tour Management<span class="ticker-dot">·</span></span>
+            </div>
+        </div>
+        <div class="nav-main">
+            <a href="#home" class="nav-logo">R2G SERVICES</a>
+            <div class="nav-links">
+                <a href="#home" class="active">Home</a>
+                <a href="#events">Events</a>
+                <a href="#roster">Roster</a>
+                <a href="#services">Services</a>
+                <a href="#gallery">Gallery</a>
+                <a href="#about">About</a>
+                <a href="#contact">Contact</a>
+                <a href="mailto:bookings@r2gservices.com">Bookings</a>
+            </div>
+            <div class="nav-socials">
+                <a href="https://www.instagram.com/r2g.services/" target="_blank" rel="noopener noreferrer" aria-label="R2G on Instagram">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 11-2.881 0 1.44 1.44 0 012.881 0z"/></svg>
+                </a>
+            </div>
+            <button class="hamburger" id="hamburgerBtn" aria-label="Open menu">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ═══ MOBILE MENU ═══ -->
+    <div class="mobile-menu" id="mobileMenu">
+        <button class="mobile-menu-close" id="mobileMenuClose" aria-label="Close menu">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
+        </button>
+        <a href="#home">Home</a>
+        <a href="#events">Events</a>
+        <a href="#roster">Roster</a>
+        <a href="#services">Services</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+        <a href="mailto:bookings@r2gservices.com">Bookings</a>
+    </div>
+
+    <!-- ═══ 1. HOME (HERO with 3D Logo as Main Visual) ═══ -->
+    <section class="hero" id="home">
+        <div class="hero-content hero-framed">
+            <div class="hero-header-badge">
+                <p class="mono section-label" style="justify-content: center; margin-bottom: 0.5rem;"><span class="slash">//</span> Rave to Grave</p>
+                <p class="mono" style="color: var(--grey-light); letter-spacing: 0.25em; font-size: 11px;">GLOBAL EVENT CURATION — INDIA &amp; BEYOND</p>
+            </div>
+            <!-- Open space for the 3D rotating metallic logo -->
+            <div class="hero-logo-space" style="height: clamp(260px, 35vh, 420px); pointer-events: none;"></div>
+            <div class="hero-footer-cta">
+                <p class="hero-tagline">Visuals and Sound, Curated for the Dancefloor</p>
+                <div style="margin-top: 1.5rem;">
+                    <a href="#events" class="hero-cta">
+                        Explore Events
+                        <svg class="arrow-icon" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="scroll-hint">
+            <span>Scroll Down</span>
+            <div class="scroll-hint-line"></div>
+        </div>
+    </section>
+
+    <!-- ═══ 2. EVENTS (UPCOMING) ═══ -->
+    <section id="events">
+        <div class="container section-pad">
+            <div class="events-header reveal">
+                <div>
+                    <p class="mono section-label"><span class="slash">//</span> Upcoming Dates</p>
+                    <h2 class="heading-xl">Events &amp; Showcases</h2>
+                </div>
+                <a href="mailto:bookings@r2gservices.com?subject=Ticket%20Inquiry" class="btn-outline">
+                    All Dates &rarr;
+                </a>
+            </div>
+
+            <div class="events-grid">
+                <!-- Event 1 -->
+                <a href="mailto:bookings@r2gservices.com?subject=Subterrane%20Ticket%20Inquiry" class="event-card reveal">
+                    <div class="event-card-img">
+                        <div class="event-badge">UPCOMING</div>
+                        <img src="assets/ig_4.jpg" alt="R2G Presents: Subterrane" loading="lazy">
+                    </div>
+                    <div class="event-card-body">
+                        <p class="event-card-date">JUL 2026 — MUMBAI</p>
+                        <h3>R2G Presents: Subterrane</h3>
+                        <div class="event-tags">
+                            <span class="event-tag">Techno</span>
+                            <span class="event-tag">Industrial</span>
+                        </div>
+                        <div class="event-tickets">
+                            <span>Tickets</span>
+                            <svg class="arrow-sm" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- Event 2 -->
+                <a href="mailto:bookings@r2gservices.com?subject=Nightform%20Ticket%20Inquiry" class="event-card reveal">
+                    <div class="event-card-img">
+                        <div class="event-badge">COMING SOON</div>
+                        <img src="assets/ig_6.jpg" alt="Nightform 005" loading="lazy">
+                    </div>
+                    <div class="event-card-body">
+                        <p class="event-card-date">AUG 2026 — BANGALORE</p>
+                        <h3>Nightform 005: Blackout</h3>
+                        <div class="event-tags">
+                            <span class="event-tag">Dark Psy</span>
+                            <span class="event-tag">Hitech</span>
+                        </div>
+                        <div class="event-tickets">
+                            <span>Tickets</span>
+                            <svg class="arrow-sm" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- Event 3 -->
+                <a href="mailto:bookings@r2gservices.com?subject=Lowlight%20Sessions%20Ticket%20Inquiry" class="event-card reveal">
+                    <div class="event-card-img">
+                        <img src="assets/ig_7.jpg" alt="Lowlight Sessions 003" loading="lazy">
+                    </div>
+                    <div class="event-card-body">
+                        <p class="event-card-date">SEP 2026 — GOA</p>
+                        <h3>Lowlight Sessions 003</h3>
+                        <div class="event-tags">
+                            <span class="event-tag">Melodic House</span>
+                            <span class="event-tag">Minimal</span>
+                        </div>
+                        <div class="event-tickets">
+                            <span>Tickets</span>
+                            <svg class="arrow-sm" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- Event 4 -->
+                <a href="mailto:bookings@r2gservices.com?subject=Infinite%20Orbit%20NYE%20Ticket%20Inquiry" class="event-card reveal">
+                    <div class="event-card-img">
+                        <div class="event-badge" style="background: var(--red);">SPECIAL NYE</div>
+                        <img src="assets/ig_8.jpg" alt="Infinite Orbit NYE" loading="lazy">
+                    </div>
+                    <div class="event-card-body">
+                        <p class="event-card-date">DEC 31 — HYDERABAD</p>
+                        <h3>R2G: Infinite Orbit NYE</h3>
+                        <div class="event-tags">
+                            <span class="event-tag">3 Stages</span>
+                            <span class="event-tag">Peak-Time</span>
+                        </div>
+                        <div class="event-tickets">
+                            <span>Tickets</span>
+                            <svg class="arrow-sm" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ 3. ROSTER (Talent, Upcoming Calendar & Request Options) ═══ -->
+    <section id="roster">
+        <div class="container section-pad">
+            <div class="reveal">
+                <p class="mono section-label"><span class="slash">//</span> Talent Division</p>
+                <h2 class="heading-xl">Artist Roster</h2>
+                <p class="text-body" style="margin-top: 0.75rem; max-width: 38rem;">Electronic selectors, live hardware acts, and visual programmers represented across prime club circuits worldwide.</p>
+            </div>
+
+            <!-- Artist Cards Grid -->
+            <div class="roster-grid">
+                <div class="roster-card reveal">
+                    <div class="roster-thumb" style="background-image: url('assets/artist1.jpg');"></div>
+                    <div class="roster-body">
+                        <div class="roster-tag">Hard Techno / Berlin</div>
+                        <h3 class="roster-name">KINETIC</h3>
+                        <p class="roster-desc">High-tempo, driving industrial basslines engineered for intense, uninterrupted warehouse dancefloors.</p>
+                        <a href="mailto:bookings@r2gservices.com?subject=Booking%20Inquiry%20-%20Kinetic" class="btn-outline" style="font-size: 11px; padding: 0.5rem 1rem;">Book Artist &rarr;</a>
+                    </div>
+                </div>
+
+                <div class="roster-card reveal" data-delay="1">
+                    <div class="roster-thumb" style="background-image: url('assets/ig_2.jpg');"></div>
+                    <div class="roster-body">
+                        <div class="roster-tag">Melodic Techno / Amsterdam</div>
+                        <h3 class="roster-name">SOLIS</h3>
+                        <p class="roster-desc">Harmonic analog synthesis and emotive arrangements paired with relentless modular percussion.</p>
+                        <a href="mailto:bookings@r2gservices.com?subject=Booking%20Inquiry%20-%20Solis" class="btn-outline" style="font-size: 11px; padding: 0.5rem 1rem;">Book Artist &rarr;</a>
+                    </div>
+                </div>
+
+                <div class="roster-card reveal" data-delay="2">
+                    <div class="roster-thumb" style="background-image: url('assets/ig_6.jpg');"></div>
+                    <div class="roster-body">
+                        <div class="roster-tag">Dark Psy / Progressive</div>
+                        <h3 class="roster-name">VORTEX 9</h3>
+                        <p class="roster-desc">Polyrhythmic grooves, modular sound architecture, and hypnotic nocturnal soundscapes.</p>
+                        <a href="mailto:bookings@r2gservices.com?subject=Booking%20Inquiry%20-%20Vortex%209" class="btn-outline" style="font-size: 11px; padding: 0.5rem 1rem;">Book Artist &rarr;</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upcoming Artist Tour Calendar -->
+            <div class="tour-calendar-wrap reveal">
+                <p class="mono section-label"><span class="slash">//</span> Tour Routing</p>
+                <h3 style="font-size: 1.4rem; color: var(--white); margin-top: 0.5rem;">Upcoming Artist Calendar</h3>
+                
+                <table class="calendar-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Artist</th>
+                            <th>City / Venue</th>
+                            <th>Format</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="calendar-date">JUL 18, 2026</td>
+                            <td><strong>KINETIC</strong></td>
+                            <td>AntiSOCIAL — Mumbai</td>
+                            <td>Club Headline (3hr Set)</td>
+                            <td><span style="color: #4ade80;">Confirmed</span></td>
+                        </tr>
+                        <tr>
+                            <td class="calendar-date">AUG 08, 2026</td>
+                            <td><strong>SOLIS</strong></td>
+                            <td>Secret Warehouse — Bangalore</td>
+                            <td>Live Hardware Showcase</td>
+                            <td><span style="color: #4ade80;">Confirmed</span></td>
+                        </tr>
+                        <tr>
+                            <td class="calendar-date">SEP 12, 2026</td>
+                            <td><strong>VORTEX 9</strong></td>
+                            <td>HillTop Arena — Goa</td>
+                            <td>Extended Twilight Set</td>
+                            <td><span style="color: #facc15;">Selling Fast</span></td>
+                        </tr>
+                        <tr>
+                            <td class="calendar-date">DEC 31, 2026</td>
+                            <td><strong>R2G ROSTER SPECIAL</strong></td>
+                            <td>Prism Arena — Hyderabad</td>
+                            <td>Festival 3-Stage NYE</td>
+                            <td><span style="color: var(--red);">On Sale</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Interactive Request Options for Artists / Clubs -->
+            <div class="request-module reveal">
+                <p class="mono section-label"><span class="slash">//</span> Crowd Voice &amp; Promoter Requests</p>
+                <h3 style="font-size: 1.5rem; color: var(--white); margin-top: 0.5rem;">Request an Artist or Club Night</h3>
+                <p class="text-body" style="margin-top: 0.5rem;">Tell us what selectors, international headliners, or club venues you want R2G to bring next to your city.</p>
+
+                <form id="artistRequestForm" onsubmit="handleArtistRequest(event)">
+                    <div class="request-grid">
+                        <div class="request-input-group">
+                            <label for="reqArtist">Artist / DJ You Want to See</label>
+                            <input type="text" id="reqArtist" class="request-input" placeholder="e.g. Kinetic, Solis, Richie Hawtin, Charlotte de Witte..." required>
+                        </div>
+                        <div class="request-input-group">
+                            <label for="reqCity">Your City / Preferred Club</label>
+                            <select id="reqCity" class="request-select" required>
+                                <option value="" disabled selected>Select Target City / Region</option>
+                                <option value="Mumbai — AntiSOCIAL / Great Eastern Mills">Mumbai — AntiSOCIAL / Great Eastern</option>
+                                <option value="Bangalore — Secret Warehouse / Indiranagar">Bangalore — Secret Warehouse / Indiranagar</option>
+                                <option value="Hyderabad — Prism Arena / Boulder Hills">Hyderabad — Prism Arena</option>
+                                <option value="Goa — HillTop / Vagator Open Air">Goa — Vagator Open Air / HillTop</option>
+                                <option value="Delhi NCR — Warehouse Stage">Delhi NCR — Warehouse Stage</option>
+                                <option value="International Tour Request">International Tour Request</option>
+                            </select>
+                        </div>
+                        <div class="request-input-group">
+                            <label for="reqGenre">Subgenre / Experience Vibe</label>
+                            <input type="text" id="reqGenre" class="request-input" placeholder="e.g. Industrial Peak-time, Melodic Sunset, Modular Live...">
+                        </div>
+                        <div class="request-input-group">
+                            <label for="reqEmail">Your Email (For Priority Presale Notice)</label>
+                            <input type="email" id="reqEmail" class="request-input" placeholder="name@domain.com" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-request">Submit Request &rarr;</button>
+                    <span id="reqFeedback" style="display:none; margin-left: 1.5rem; font-family: var(--font-mono); font-size: 11px; color: #4ade80;">Request logged — dispatching to R2G curation team!</span>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ 4. 7 CORE SERVICES SECTION ═══ -->
+    <section class="services-section" id="services">
+        <div class="container section-pad">
+            <div class="reveal">
+                <p class="mono section-label"><span class="slash">//</span> Capabilities</p>
+                <h2 class="heading-xl">7 Core Services</h2>
+                <p class="text-body" style="margin-top: 0.75rem; max-width: 42rem;">End-to-end electronic music infrastructure. From intimate underground club showcases to continent-spanning festival tours.</p>
+            </div>
+
+            <div class="services-grid-7">
+                <!-- 01 Artist Booking -->
+                <div class="service-card reveal">
+                    <span class="service-card-num">01 // CORE SERVICE</span>
+                    <h3>Artist Booking</h3>
+                    <p>Securing premier talent across the electronic spectrum. From underground techno selectors to world-renowned festival headliners, we negotiate seamless artist bookings and technical riders.</p>
+                </div>
+
+                <!-- 02 International Tour Management -->
+                <div class="service-card reveal" data-delay="1">
+                    <span class="service-card-num">02 // CORE SERVICE</span>
+                    <h3>International Tour Management</h3>
+                    <p>End-to-end logistics, travel routing, multi-city itineraries, ground transport, immigration compliance, and technical hospitality for seamless international artist tours across India and beyond.</p>
+                </div>
+
+                <!-- 03 Event Curation Production -->
+                <div class="service-card reveal" data-delay="2">
+                    <span class="service-card-num">03 // CORE SERVICE</span>
+                    <h3>Event Curation Production</h3>
+                    <p>Comprehensive creative concept formulation, industrial stage framing, modular LED visual architecture, laser programming, and high-fidelity point-source/line-array acoustic calibration.</p>
+                </div>
+
+                <!-- 04 Talent Representation -->
+                <div class="service-card reveal">
+                    <span class="service-card-num">04 // CORE SERVICE</span>
+                    <h3>Talent Representation</h3>
+                    <p>Dedicated strategic career planning, worldwide agency routing, brand identity development, publishing alignment, and contract negotiation for breakthrough electronic music acts.</p>
+                </div>
+
+                <!-- 05 Venue Partnerships -->
+                <div class="service-card reveal" data-delay="1">
+                    <span class="service-card-num">05 // CORE SERVICE</span>
+                    <h3>Venue Partnerships</h3>
+                    <p>Strategic programming alliances with prime nightclubs, underground warehouse spaces, open-air amphitheatres, and cultural arenas across Mumbai, Bangalore, Hyderabad, and Goa.</p>
+                </div>
+
+                <!-- 06 Brand Collaborations -->
+                <div class="service-card reveal" data-delay="2">
+                    <span class="service-card-num">06 // CORE SERVICE</span>
+                    <h3>Brand Collaborations</h3>
+                    <p>Connecting forward-thinking commercial brands with vibrant dancefloor culture through bespoke experiential activations, pop-up stages, and high-conversion youth lifestyle campaigns.</p>
+                </div>
+
+                <!-- 07 Strategic Event Consulting -->
+                <div class="service-card reveal" data-delay="3">
+                    <span class="service-card-num">07 // CORE SERVICE</span>
+                    <h3>Strategic Event Consulting</h3>
+                    <p>Advising promoters and institutional stakeholders on budget optimization, ticket-scaling mechanisms, municipal licensing compliance, crowd safety dynamics, and festival marketing architecture.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ 5. GALLERY (INSIDE R2G) ═══ -->
+    <section id="gallery">
+        <div class="container section-pad">
+            <div class="events-header reveal">
+                <div>
+                    <p class="mono section-label"><span class="slash">//</span> Visual Archive</p>
+                    <h2 class="heading-xl">Inside R2G Gallery</h2>
+                </div>
+                <a href="#contact" class="btn-outline">
+                    Photo Inquiries &rarr;
+                </a>
+            </div>
+
+            <div class="gallery-masonry">
+                <a href="javascript:void(0)" class="gallery-item reveal" onclick="openLightbox('assets/ig_1.jpg', 'Warehouse Mainstage Live Production')"><img src="assets/ig_1.jpg" alt="R2G gallery 1" loading="lazy"></a>
+                <a href="javascript:void(0)" class="gallery-item reveal" onclick="openLightbox('assets/ig_2.jpg', 'Laser Rig Architecture')"><img src="assets/ig_2.jpg" alt="R2G gallery 2" loading="lazy"></a>
+                <a href="javascript:void(0)" class="gallery-item reveal" onclick="openLightbox('assets/ig_3.jpg', 'Subculture Crowd Dynamic')"><img src="assets/ig_3.jpg" alt="R2G gallery 3" loading="lazy"></a>
+                <a href="javascript:void(0)" class="gallery-item reveal" onclick="openLightbox('assets/ig_4.jpg', 'Subterrane Showcase')"><img src="assets/ig_4.jpg" alt="R2G gallery 4" loading="lazy"></a>
+                <a href="javascript:void(0)" class="gallery-item reveal" onclick="openLightbox('assets/ig_5.jpg', 'Peak Hour Floor Transition')"><img src="assets/ig_5.jpg" alt="R2G gallery 5" loading="lazy"></a>
+                <a href="javascript:void(0)" class="gallery-item reveal" onclick="openLightbox('assets/ig_6.jpg', 'Modular Audio Rig Calibration')"><img src="assets/ig_6.jpg" alt="R2G gallery 6" loading="lazy"></a>
+                <a href="javascript:void(0)" class="gallery-item reveal" onclick="openLightbox('assets/ig_7.jpg', 'Lowlight Sessions Open Air')"><img src="assets/ig_7.jpg" alt="R2G gallery 7" loading="lazy"></a>
+                <a href="javascript:void(0)" class="gallery-item reveal" onclick="openLightbox('assets/ig_8.jpg', 'Stage Framing &amp; Lighting')"><img src="assets/ig_8.jpg" alt="R2G gallery 8" loading="lazy"></a>
+                <a href="javascript:void(0)" class="gallery-item reveal" onclick="openLightbox('assets/ig_9.jpg', 'Tour Routing Night')"><img src="assets/ig_9.jpg" alt="R2G gallery 9" loading="lazy"></a>
+                <a href="javascript:void(0)" class="gallery-item reveal" onclick="openLightbox('assets/ig_10.jpg', 'Underground Crowd Motion')"><img src="assets/ig_10.jpg" alt="R2G gallery 10" loading="lazy"></a>
+                <a href="javascript:void(0)" class="gallery-item reveal" onclick="openLightbox('assets/ig_11.jpg', 'Analog Synthesizer Control')"><img src="assets/ig_11.jpg" alt="R2G gallery 11" loading="lazy"></a>
+                <a href="javascript:void(0)" class="gallery-item reveal" onclick="openLightbox('assets/ig_12.jpg', 'Sunrise Session Goa')"><img src="assets/ig_12.jpg" alt="R2G gallery 12" loading="lazy"></a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ 6. ABOUT (Brief About Company) ═══ -->
+    <section id="about">
+        <div class="container section-pad">
+            <div class="reveal" style="display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start;">
+                <div>
+                    <p class="mono section-label"><span class="slash">//</span> Identity</p>
+                    <h2 class="heading-xl">About Rave to Grave</h2>
+                </div>
+                <div>
+                    <p class="text-body" style="font-size: 1.05rem; line-height: 1.85; margin-bottom: 1.5rem; color: var(--white);">
+                        <strong>R2G Services Ltd</strong> is a global event curation, artist booking, and tour management company dedicated to shaping exceptional electronic music experiences. With a strong presence across India and an expanding international network, we connect world-class talent with iconic venues, festivals, and audiences.
+                    </p>
+                    <p class="text-body" style="margin-bottom: 1.5rem;">
+                        Driven by creativity, innovation, and a deep understanding of electronic music culture, we specialize in curating unforgettable events — from intimate underground club nights to large-scale festivals and international showcases.
+                    </p>
+                    <p style="border-left: 2px solid var(--red); padding-left: 1.25rem; margin-top: 2rem; font-size: 0.95rem; color: var(--off-white); line-height: 1.7;">
+                        At R2G Services Ltd, we believe electronic music is more than entertainment — it's a culture, a community, and a movement.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ 7. CONNECT / CONTACT ═══ -->
+    <section id="contact">
+        <div class="container section-pad">
+            <div class="reveal">
+                <p class="mono section-label"><span class="slash">//</span> Connect</p>
+                <h2 class="heading-xl">Work With Us</h2>
+                <p class="text-body" style="margin-top: 1rem; max-width: 36rem;">Whether you're planning a club event, music festival, international tour, or looking to book exceptional artists — R2G Services Ltd is your trusted partner.</p>
+            </div>
+
+            <div class="contact-grid" style="margin-top: 3.5rem;">
+                <a href="mailto:bookings@r2gservices.com" class="contact-card reveal">
+                    <div class="contact-card-head">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                        <h3>Bookings</h3>
+                    </div>
+                    <p>Artist bookings, event partnerships, and collaborations. Let's create something extraordinary.</p>
+                    <span class="card-link">bookings@r2gservices.com &rarr;</span>
+                </a>
+
+                <a href="mailto:info@r2gservices.com" class="contact-card reveal">
+                    <div class="contact-card-head">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                        <h3>General Enquiries</h3>
+                    </div>
+                    <p>Venue partnerships, press, media, and brand collaborations. We respond within 24–48 hours.</p>
+                    <span class="card-link">info@r2gservices.com &rarr;</span>
+                </a>
+
+                <a href="https://www.instagram.com/r2g.services/" target="_blank" rel="noopener noreferrer" class="contact-card reveal">
+                    <div class="contact-card-head">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg>
+                        <h3>Follow Us</h3>
+                    </div>
+                    <p>Stay updated with our latest events, artist announcements, tour routings, and floor captures.</p>
+                    <span class="card-link">@r2g.services &rarr;</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ STANDARDIZED GLOBAL FOOTER ═══ -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <div class="footer-brand">R2G SERVICES LTD</div>
+                    <p class="footer-desc">Global event curation, artist booking, and tour management company. Shaping exceptional electronic music experiences across India and beyond.</p>
+                    <p class="footer-locations" style="font-family: var(--font-mono); font-size: 11px; color: var(--grey-mid); margin-top: 1rem; letter-spacing: 0.1em;">
+                        MUMBAI · BANGALORE · HYDERABAD · GOA · LONDON · INTERNATIONAL
+                    </p>
+                </div>
+                <div class="footer-col">
+                    <h5>Explore</h5>
+                    <ul>
+                        <li><a href="#home">Home</a></li>
+                        <li><a href="#services">Services</a></li>
+                        <li><a href="#events">Events</a></li>
+                        <li><a href="#roster">Roster</a></li>
+                        <li><a href="#gallery">Gallery</a></li>
+                        <li><a href="#about">About</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h5>7 Core Services</h5>
+                    <ul>
+                        <li><a href="#services">Artist Booking</a></li>
+                        <li><a href="#services">Tour Management</a></li>
+                        <li><a href="#services">Event Curation Production</a></li>
+                        <li><a href="#services">Talent Representation</a></li>
+                        <li><a href="#services">Venue Partnerships</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h5>Connect</h5>
+                    <ul>
+                        <li><a href="mailto:bookings@r2gservices.com">bookings@r2gservices.com</a></li>
+                        <li><a href="mailto:info@r2gservices.com">info@r2gservices.com</a></li>
+                        <li><a href="https://www.instagram.com/r2g.services/" target="_blank" rel="noopener noreferrer">Instagram (@r2g.services)</a></li>
+                        <li><a href="https://ra.co/promoters/152545" target="_blank" rel="noopener noreferrer">Resident Advisor ↗</a></li>
+                        <li><a href="admin/" target="_blank" style="color: var(--gold); font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em;">Admin Suite ↗</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p class="footer-copy">&copy; 2026 R2G SERVICES LTD. ALL RIGHTS RESERVED.</p>
+                <div class="footer-socials">
+                    <a href="https://www.instagram.com/r2g.services/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+                        <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 11-2.881 0 1.44 1.44 0 012.881 0z"/></svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Interactive Lightbox Modal -->
+    <div id="lightbox" class="lightbox-modal" role="dialog" aria-modal="true" aria-label="Image Preview" onclick="closeLightbox()">
+        <button class="lightbox-close" aria-label="Close Lightbox" onclick="closeLightbox()">&times;</button>
+        <div class="lightbox-content" onclick="event.stopPropagation()">
+            <img id="lightbox-img" class="lightbox-img" src="" alt="Selected Showcase Image">
+            <div id="lightbox-caption" class="lightbox-caption"></div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <!-- Active Theory 3D Metallic "Rave to Grave" Rotating Emblem Engine -->
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <script>
+    (function init3DRotatingLogo() {
+        const canvas = document.getElementById('webgl-canvas');
+        if (!canvas || typeof THREE === 'undefined') return;
+
+        // 1. Scene & Camera Setup
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.z = 8.2;
+
+        // 2. High-Performance WebGL Renderer
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.35;
+
+        // 3. Chamfered Metallic Ribbon Cross-Section
+        const ribbonShape = new THREE.Shape();
+        const ribbonWidth = 0.22;
+        const ribbonThick = 0.052;
+        const bevel = 0.024;
+
+        ribbonShape.moveTo(-ribbonWidth / 2, -ribbonThick / 2);
+        ribbonShape.lineTo(ribbonWidth / 2, -ribbonThick / 2);
+        ribbonShape.lineTo(ribbonWidth / 2, ribbonThick / 2 - bevel);
+        ribbonShape.lineTo(ribbonWidth / 2 - bevel, ribbonThick / 2);
+        ribbonShape.lineTo(-ribbonWidth / 2 + bevel, ribbonThick / 2);
+        ribbonShape.lineTo(-ribbonWidth / 2, ribbonThick / 2 - bevel);
+        ribbonShape.closePath();
+
+        // 4. Sacred Celtic Triquetra Arc Construction (Pointed Gothic Cusps)
+        const C2 = { x: -Math.cos(Math.PI / 6), y: Math.sin(Math.PI / 6) };
+        const R_arc = 1.95256;
+        const Z_max = 0.28;
+        const a0_start = Math.atan2(2.25 - C2.y, 0 - C2.x);
+        const a0_end = Math.atan2(-1.125 - C2.y, -1.94856 - C2.x);
+
+        const triquetraPts = [];
+        const stepsPerArc = 48;
+
+        for (let k = 0; k < 3; k++) {
+            const rot = k * 2 * Math.PI / 3;
+            const cosR = Math.cos(rot);
+            const sinR = Math.sin(rot);
+
+            for (let s = 0; s < stepsPerArc; s++) {
+                const u = s / stepsPerArc;
+                const ang = a0_start + u * (a0_end - a0_start);
+                const x0 = C2.x + R_arc * Math.cos(ang);
+                const y0 = C2.y + R_arc * Math.sin(ang);
+                const z0 = Z_max * Math.sin(3 * Math.PI * u);
+
+                const x = x0 * cosR - y0 * sinR;
+                const y = x0 * sinR + y0 * cosR;
+                const z = z0;
+                triquetraPts.push(new THREE.Vector3(x, y, z));
+            }
+        }
+
+        const triquetraSpline = new THREE.CatmullRomCurve3(triquetraPts, true, 'centripetal');
+        const triquetraGeom = new THREE.ExtrudeGeometry(ribbonShape, {
+            extrudePath: triquetraSpline,
+            steps: 360,
+            bevelEnabled: false
+        });
+
+        // 5. Interlaced Concentric Ring Ribbon
+        class RingCurve extends THREE.Curve {
+            constructor(radius = 1.35) { super(); this.radius = radius; }
+            getPoint(t, target = new THREE.Vector3()) {
+                const ang = t * Math.PI * 2;
+                return target.set(this.radius * Math.cos(ang), this.radius * Math.sin(ang), 0);
+            }
+        }
+
+        const ringCurve = new RingCurve(1.35);
+        const ringGeom = new THREE.ExtrudeGeometry(ribbonShape, {
+            extrudePath: ringCurve,
+            steps: 200,
+            bevelEnabled: false
+        });
+
+        // 6. Outer Metallic Typography Ring: "RAVE TO GRAVE"
+        function createRaveToGraveTextTexture() {
+            const size = 1024;
+            const cv = document.createElement('canvas');
+            cv.width = size;
+            cv.height = size;
+            const ctx = cv.getContext('2d');
+            ctx.clearRect(0, 0, size, size);
+
+            // Metallic decorative rings
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(size / 2, size / 2, 455, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([14, 10]);
+            ctx.beginPath();
+            ctx.arc(size / 2, size / 2, 480, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Circular curved typography
+            ctx.font = '700 44px "Space Grotesk", sans-serif';
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            function drawCurvedText(text, radius, startAngle, endAngle, inwards) {
+                const step = (endAngle - startAngle) / (text.length - 1);
+                for (let i = 0; i < text.length; i++) {
+                    const angle = startAngle + i * step;
+                    ctx.save();
+                    ctx.translate(size / 2 + radius * Math.cos(angle), size / 2 + radius * Math.sin(angle));
+                    ctx.rotate(angle + (inwards ? Math.PI / 2 : -Math.PI / 2));
+                    ctx.fillText(text[i], 0, 0);
+                    ctx.restore();
+                }
+            }
+
+            // Top and Bottom Arcs: "RAVE TO GRAVE" & "R2G SERVICES"
+            drawCurvedText('RAVE  TO  GRAVE', 412, -Math.PI * 0.78, -Math.PI * 0.22, true);
+            drawCurvedText('R2G  SERVICES', 412, Math.PI * 0.25, Math.PI * 0.75, false);
+
+            const tex = new THREE.CanvasTexture(cv);
+            tex.anisotropy = 8;
+            return tex;
+        }
+
+        const textRingGeo = new THREE.PlaneGeometry(6.6, 6.6);
+        const textRingMat = new THREE.MeshBasicMaterial({
+            map: createRaveToGraveTextTexture(),
+            transparent: true,
+            opacity: 0.9,
+            depthWrite: false,
+            side: THREE.DoubleSide
+        });
+        const textRingMesh = new THREE.Mesh(textRingGeo, textRingMat);
+        textRingMesh.position.z = -0.05;
+
+        // 7. Active Theory Procedural Chrome HDRI Environment Rig
+        const pmremGenerator = new THREE.PMREMGenerator(renderer);
+        pmremGenerator.compileEquirectangularShader();
+
+        const envScene = new THREE.Scene();
+        envScene.background = new THREE.Color(0x040407);
+
+        const stripGeo = new THREE.PlaneGeometry(10, 28);
+        const matWhite = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        const matCyan = new THREE.MeshBasicMaterial({ color: 0x60a5fa });
+        const matRed = new THREE.MeshBasicMaterial({ color: 0xff1e1e });
+
+        const strip1 = new THREE.Mesh(stripGeo, matWhite);
+        strip1.position.set(7, 7, 9);
+        strip1.lookAt(0, 0, 0);
+        envScene.add(strip1);
+
+        const strip2 = new THREE.Mesh(stripGeo, matCyan);
+        strip2.position.set(-9, -3, -7);
+        strip2.lookAt(0, 0, 0);
+        envScene.add(strip2);
+
+        const strip3 = new THREE.Mesh(stripGeo, matRed);
+        strip3.position.set(0, 12, -4);
+        strip3.lookAt(0, 0, 0);
+        envScene.add(strip3);
+
+        const envRT = pmremGenerator.fromScene(envScene, 0.04);
+
+        // 8. Meshy 3D Emblem Model with Procedural Fallback
+        const chromeMaterial = new THREE.MeshStandardMaterial({
+            color: 0xf5f5fa,
+            metalness: 0.98,
+            roughness: 0.05,
+            envMap: envRT.texture,
+            envMapIntensity: 2.8
+        });
+
+        const proceduralPlaceholder = new THREE.Group();
+        const triquetraMesh = new THREE.Mesh(triquetraGeom, chromeMaterial);
+        const ringMesh = new THREE.Mesh(ringGeom, chromeMaterial);
+        proceduralPlaceholder.add(triquetraMesh);
+        proceduralPlaceholder.add(ringMesh);
+        proceduralPlaceholder.add(textRingMesh);
+        // Size increased by 25% from previous half-size: 0.5 * 1.25 = 0.625
+        proceduralPlaceholder.scale.set(0.625, 0.625, 0.625);
+
+        const emblemGroup = new THREE.Group();
+        emblemGroup.add(proceduralPlaceholder);
+        scene.add(emblemGroup);
+
+        // Load high-fidelity 3D model generated via Meshy (Knot + Metallic Silver Lettering)
+        if (typeof THREE.GLTFLoader !== 'undefined') {
+            const gltfLoader = new THREE.GLTFLoader();
+            gltfLoader.load('assets/r2g-logo.glb', (gltf) => {
+                const model = gltf.scene;
+
+                // Normalize bounding box & scale increased by 25% from half-size: 3.4 * 1.25 = 4.25
+                const bbox = new THREE.Box3().setFromObject(model);
+                const center = bbox.getCenter(new THREE.Vector3());
+                const size = bbox.getSize(new THREE.Vector3());
+                const maxDim = Math.max(size.x, size.y, size.z);
+                const targetScale = 4.25 / (maxDim || 1);
+
+                model.scale.setScalar(targetScale);
+                model.position.sub(center.clone().multiplyScalar(targetScale));
+
+                // Enhance PBR materials with liquid chrome anisotropic reflections
+                model.traverse((child) => {
+                    if (child.isMesh) {
+                        child.castShadow = true;
+                        child.receiveShadow = true;
+                        if (child.material) {
+                            child.material.envMap = envRT.texture;
+                            child.material.envMapIntensity = 2.8;
+                            child.material.metalness = Math.max(child.material.metalness || 0.85, 0.95);
+                            child.material.roughness = Math.min(child.material.roughness || 0.18, 0.08);
+                            child.material.needsUpdate = true;
+                        }
+                    }
+                });
+
+                // Seamlessly swap procedural placeholder with high-resolution Meshy asset
+                emblemGroup.remove(proceduralPlaceholder);
+                emblemGroup.add(model);
+            }, undefined, (err) => {
+                console.warn('Meshy GLB loading fallback active:', err);
+            });
+        }
+
+        // 9. Directional Lights
+        const keyLight = new THREE.DirectionalLight(0xffffff, 3.4);
+        keyLight.position.set(5, 7, 6);
+        scene.add(keyLight);
+
+        const rimLight = new THREE.DirectionalLight(0x60a5fa, 2.6);
+        rimLight.position.set(-6, 4, -4);
+        scene.add(rimLight);
+
+        const fillLight = new THREE.DirectionalLight(0xff2222, 1.4);
+        fillLight.position.set(2, -6, 3);
+        scene.add(fillLight);
+
+        const ambientLight = new THREE.AmbientLight(0x08080f, 1.0);
+        scene.add(ambientLight);
+
+        // 10. Mouse Parallax & Dynamic Scroll Velocity
+        let targetRotX = 0;
+        let targetRotY = 0;
+        let currentRotX = 0;
+        let currentRotY = 0;
+        let scrollRotY = 0;
+        let scrollVelocity = 0;
+        let lastScrollY = window.pageYOffset || window.scrollY || 0;
+
+        window.addEventListener('mousemove', (e) => {
+            const x = (e.clientX / window.innerWidth) * 2 - 1;
+            const y = -(e.clientY / window.innerHeight) * 2 + 1;
+            targetRotY = x * 0.42;
+            targetRotX = -y * 0.32;
+        }, { passive: true });
+
+        function updateCanvasOpacity() {
+            // Completely 100% visible at starting of page and throughout entire background
+            canvas.style.opacity = '1.0';
+        }
+
+        window.addEventListener('scroll', () => {
+            const currentScroll = window.pageYOffset || window.scrollY || 0;
+            const scrollDelta = currentScroll - lastScrollY;
+            scrollVelocity += scrollDelta * 0.0024;
+            lastScrollY = currentScroll;
+
+            updateCanvasOpacity();
+        }, { passive: true });
+
+        // Ensure 100% complete visibility on initial load
+        updateCanvasOpacity();
+
+        // 11. Render Animation Loop
+        const clock = new THREE.Clock();
+        function animate() {
+            requestAnimationFrame(animate);
+            const elapsed = clock.getElapsedTime();
+
+            // Momentum decay & continuous rotation while scrolling
+            scrollVelocity *= 0.92;
+            scrollRotY += scrollVelocity;
+
+            // Spring lerp for rotation & organic float
+            currentRotY += (targetRotY + scrollRotY + Math.sin(elapsed * 0.45) * 0.08 - currentRotY) * 0.055;
+            currentRotX += (targetRotX + Math.cos(elapsed * 0.35) * 0.06 - currentRotX) * 0.055;
+
+            emblemGroup.rotation.y = currentRotY;
+            emblemGroup.rotation.x = currentRotX;
+            emblemGroup.rotation.z = Math.sin(elapsed * 0.28) * 0.05;
+            emblemGroup.position.y = Math.sin(elapsed * 0.75) * 0.12;
+
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        }, { passive: true });
+    })();
+
+    // Interactive Artist & Club Request Handler
+    function handleArtistRequest(e) {
+        e.preventDefault();
+        const artist = document.getElementById('reqArtist').value;
+        const city = document.getElementById('reqCity').value;
+        const genre = document.getElementById('reqGenre').value;
+        const email = document.getElementById('reqEmail').value;
+        const feedback = document.getElementById('reqFeedback');
+
+        feedback.style.display = 'inline';
+        
+        // Construct mailto for promoter routing
+        const subject = encodeURIComponent(`Artist Request: ${artist} in ${city}`);
+        const body = encodeURIComponent(`Artist Request Details:\n\nArtist/DJ: ${artist}\nCity/Venue: ${city}\nSound/Vibe: ${genre}\nUser Email: ${email}\n\nSubmitted via R2G Web Platform`);
+        
+        setTimeout(() => {
+            window.location.href = `mailto:bookings@r2gservices.com?subject=${subject}&body=${body}`;
+        }, 600);
+    }
+
+    // Lightbox modal logic
+    function openLightbox(imageUrl, caption) {
+        const modal = document.getElementById('lightbox');
+        const img = document.getElementById('lightbox-img');
+        const cap = document.getElementById('lightbox-caption');
+        img.src = imageUrl;
+        cap.textContent = caption;
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+        const modal = document.getElementById('lightbox');
+        modal.classList.remove('active');
+        document.body.style.overflow = 'auto';
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeLightbox();
+    });
+    </script>
+
+    <script src="js/main.js"></script>
+</body>
+</html>

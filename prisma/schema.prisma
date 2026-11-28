@@ -1,0 +1,159 @@
+// Prisma Schema for R2G Services Ltd (Rave to Grave)
+// Production Event Curation, Artist Roster, Media Showcase & Leads Management
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum EventStatus {
+  DRAFT
+  CONFIRMED
+  PAST
+  SOLD_OUT
+}
+
+enum MediaType {
+  IMAGE
+  VIDEO
+}
+
+enum AspectRatio {
+  SQUARE_1_1      // 1080x1080 (Instagram Feed)
+  PORTRAIT_4_5    // 1080x1350 (Instagram Portrait Flyer)
+  LANDSCAPE_16_9  // 1920x1080 (Widescreen Showcase)
+}
+
+enum InquiryType {
+  ARTIST_BOOKING
+  EVENT_PRODUCTION
+  TOUR_MANAGEMENT
+  VENUE_PARTNERSHIP
+  GENERAL
+}
+
+enum InquiryStatus {
+  NEW
+  IN_PROGRESS
+  BOOKED
+  ARCHIVED
+}
+
+model Event {
+  id              String       @id @default(uuid())
+  title           String       @db.VarChar(255)
+  slug            String       @unique @db.VarChar(255)
+  status          EventStatus  @default(DRAFT)
+  date            DateTime
+  doorsTime       String?      @db.VarChar(50) // e.g. "22:00"
+  city            String       @db.VarChar(100) // e.g. "Mumbai"
+  venue           String       @db.VarChar(255) // e.g. "AntiSOCIAL"
+  genre           String       @db.VarChar(100) // e.g. "Melodic Techno"
+  flyerUrl        String       @db.Text
+  flyerRatio      AspectRatio  @default(PORTRAIT_4_5)
+  ticketUrl       String?      @db.Text
+  conceptBrief    String?      @db.Text
+  isFeatured      Boolean      @default(false)
+  capacity        Int?
+  ticketPriceMin  Decimal?     @db.Decimal(10, 2)
+  
+  // Relations
+  artists         ArtistOnEvent[]
+  galleryMedia    GalleryMedia[]
+
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@index([status, date])
+  @@index([city])
+  @@map("events")
+}
+
+model Artist {
+  id              String          @id @default(uuid())
+  stageName       String          @unique @db.VarChar(150)
+  slug            String          @unique @db.VarChar(150)
+  primaryGenre    String          @db.VarChar(100)
+  originCity      String          @db.VarChar(100) // e.g. "Berlin"
+  originCountry   String          @db.VarChar(100) // e.g. "Germany"
+  bio             String          @db.Text
+  pressShotUrl    String          @db.Text
+  pressShotRatio  AspectRatio     @default(PORTRAIT_4_5)
+  orderPriority   Int             @default(0)
+  isActive        Boolean         @default(true)
+  
+  // Social & Audio Links
+  instagramHandle String?         @db.VarChar(100) // e.g. "@kinetic_techno"
+  soundcloudUrl   String?         @db.Text
+  spotifyUrl      String?         @db.Text
+  residentAdvisor String?         @db.Text
+
+  // Relations
+  events          ArtistOnEvent[]
+
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@index([orderPriority])
+  @@map("artists")
+}
+
+model ArtistOnEvent {
+  artistId        String
+  eventId         String
+  role            String?         @default("Headliner") @db.VarChar(50)
+  setStartTime    String?         @db.VarChar(20)
+
+  artist          Artist          @relation(fields: [artistId], references: [id], onDelete: Cascade)
+  event           Event           @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@id([artistId, eventId])
+  @@map("artists_on_events")
+}
+
+model GalleryMedia {
+  id              String          @id @default(uuid())
+  title           String          @db.VarChar(255)
+  caption         String?         @db.Text
+  mediaType       MediaType       @default(IMAGE)
+  mediaUrl        String          @db.Text
+  aspectRatio     AspectRatio     @default(SQUARE_1_1)
+  location        String?         @db.VarChar(150)
+  isFeatured      Boolean         @default(false)
+  orderPriority   Int             @default(0)
+  
+  // Optional relation to specific event
+  eventId         String?
+  event           Event?          @relation(fields: [eventId], references: [id], onDelete: SetNull)
+
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@index([isFeatured, orderPriority])
+  @@map("gallery_media")
+}
+
+model Inquiry {
+  id              String          @id @default(uuid())
+  senderName      String          @db.VarChar(150)
+  email           String          @db.VarChar(255)
+  phone           String?         @db.VarChar(50)
+  inquiryType     InquiryType     @default(GENERAL)
+  status          InquiryStatus   @default(NEW)
+  isRead          Boolean         @default(false)
+  message         String          @db.Text
+  budgetRange     String?         @db.VarChar(100)
+  targetDate      DateTime?
+  adminNotes      String?         @db.Text
+  
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@index([status, createdAt])
+  @@index([isRead])
+  @@map("inquiries")
+}

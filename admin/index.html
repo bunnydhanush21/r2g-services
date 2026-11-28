@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>R2G Admin Panel | Rave to Grave Management Suite</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-dark: #08080a;
+      --bg-panel: #111116;
+      --bg-card: rgba(18, 18, 22, 0.75);
+      --bg-card-hover: rgba(28, 28, 34, 0.85);
+      --border-dark: rgba(255, 255, 255, 0.08);
+      --border-focus: rgba(212, 175, 55, 0.5);
+      --accent-gold: #d4af37;
+      --accent-gold-glow: rgba(212, 175, 55, 0.25);
+      --accent-red: #ff3344;
+      --accent-cyan: #38bdf8;
+      --accent-emerald: #10b981;
+      --text-main: #f0f0f4;
+      --text-muted: #8e8e9f;
+      --text-dim: #555562;
+      --font-header: 'Syncopate', sans-serif;
+      --font-body: 'Space Grotesk', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --sidebar-width: 270px;
+      --header-height: 70px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      display: flex;
+      overflow-x: hidden;
+    }
+
+    /* ── Scrollbars ── */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-dark); }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent-gold); }
+
+    /* ── Typography & Tags ── */
+    h1, h2, h3, h4, .brand-title {
+      font-family: var(--font-header);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .mono { font-family: var(--font-mono); }
+
+    /* ── App Shell ── */
+    #sidebar {
+      width: var(--sidebar-width);
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border-dark);
+      height: 100vh;
+      position: fixed;
+      top: 0;
+      left: 0;
+      display: flex;
+      flex-direction: column;
+      z-index: 100;
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), width 0.3s ease;
+    }
+
+    #main-content {
+      margin-left: var(--sidebar-width);
+      width: calc(100% - var(--sidebar-width));
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: radial-gradient(circle at 10% 20%, rgba(212, 175, 55, 0.03) 0%, transparent 40%),
+                  radial-gradient(circle at 90% 80%, rgba(56, 189, 248, 0.02) 0%, transparent 40%);
+    }
+
+    /* ── Sidebar Branding ── */
+    .sidebar-header {
+      padding: 1.75rem 1.5rem;
+      border-bottom: 1px solid var(--border-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand-group { display: flex; align-items: center; gap: 0.85rem; }
+    .brand-knot {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, #ffffff 0%, #888899 50%, #d4af37 100%);
+      mask: url('data:image/svg+xml;utf8,<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L2 22h20L12 2zm0 4.5l6.5 13H5.5L12 6.5z"/></svg>') no-repeat center;
+      -webkit-mask: url('data:image/svg+xml;utf8,<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L2 22h20L12 2zm0 4.5l6.5 13H5.5L12 6.5z"/></svg>') no-repeat center;
+    }
+    .brand-name {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    .brand-badge {
+      font-size: 9px;
+      padding: 2px 6px;
+      border-radius: 2px;
+      background: rgba(212, 175, 55, 0.15);
+      color: var(--accent-gold);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      font-family: var(--font-mono);
+      letter-spacing: 0.1em;
+    }
+
+    /* ── Navigation Links ── */
+    .nav-list {
+      list-style: none;
+      padding: 1.5rem 0.85rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      overflow-y: auto;
+    }
+    .nav-item button {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      padding: 0.85rem 1rem;
+      border-radius: 4px;
+      color: var(--text-muted);
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: left;
+    }
+    .nav-item button:hover {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-main);
+    }
+    .nav-item.active button {
+      background: rgba(212, 175, 55, 0.1);
+      color: var(--accent-gold);
+      border-left: 3px solid var(--accent-gold);
+    }
+    .nav-icon { width: 18px; height: 18px; flex-shrink: 0; stroke-width: 1.75; }
+    .nav-counter {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      background: rgba(255,255,255,0.08);
+      padding: 2px 7px;
+      border-radius: 10px;
+      color: var(--text-muted);
+    }
+    .nav-item.active .nav-counter {
+      background: var(--accent-gold);
+      color: #000;
+      font-weight: 700;
+    }
+
+    /* ── Sidebar Footer / User Profile ── */
+    .sidebar-footer {
+      padding: 1.25rem 1.5rem;
+      border-top: 1px solid var(--border-dark);
+      background: rgba(0, 0, 0, 0.25);
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+    .user-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #d4af37, #111116);
+      border: 1px solid var(--border-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 13px;
+      color: #000;
+    }
+    .user-info { display: flex; flex-direction: column; overflow: hidden; }
+    .user-name { font-size: 0.85rem; font-weight: 600; color: #fff; white-space: nowrap; text-overflow: ellipsis; }
+    .user-role { font-size: 10px; color: var(--accent-gold); font-family: var(--font-mono); }
+
+    /* ── Top Status Bar ── */
+    #top-bar {
+      height: var(--header-height);
+      border-bottom: 1px solid var(--border-dark);
+      background: rgba(17, 17, 22, 0.8);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2rem;
+    }
+    .top-left { display: flex; align-items: center; gap: 1.25rem; }
+    .page-title { font-size: 0.95rem; font-weight: 700; color: #fff; }
+    .status-pulse {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--accent-emerald);
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      padding: 3px 8px;
+      border-radius: 12px;
+    }
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--accent-emerald);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--accent-emerald);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+    .top-right { display: flex; align-items: center; gap: 1rem; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.65rem 1.25rem;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      border: none;
+    }
+    .btn-gold {
+      background: var(--accent-gold);
+      color: #000;
+      font-family: var(--font-header);
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+    }
+    .btn-gold:hover {
+      background: #f1cf5b;
+      box-shadow: 0 0 15px var(--accent-gold-glow);
+      transform: translateY(-1px);
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      border: 1px solid var(--border-dark);
+    }
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* ── Main Viewport Content ── */
+    .workspace {
+      padding: 2.25rem;
+      flex: 1;
+      max-width: 1500px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* ── Stats KPI Bar ── */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2.5rem;
+    }
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dark);
+      padding: 1.5rem;
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+    .kpi-card:hover {
+      border-color: rgba(212, 175, 55, 0.4);
+      transform: translateY(-2px);
+      background: var(--bg-card-hover);
+    }
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 3px;
+      height: 100%;
+      background: var(--accent-gold);
+    }
+    .kpi-label {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+    .kpi-val {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #fff;
+      font-family: var(--font-header);
+    }
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 0.4rem;
+    }
+
+    /* ── Section Containers & Cards ── */
+    .panel-section { display: none; }
+    .panel-section.active { display: block; animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .module-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.75rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .module-title-wrap h2 { font-size: 1.35rem; color: #fff; margin-bottom: 0.3rem; }
+    .module-title-wrap p { font-size: 0.85rem; color: var(--text-muted); }
+
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .filter-tab {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-dark);
+      padding: 0.45rem 0.95rem;
+      border-radius: 3px;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .filter-tab:hover, .filter-tab.active {
+      background: rgba(212, 175, 55, 0.15);
+      border-color: var(--accent-gold);
+      color: #fff;
+    }
+
+    /* ── Data Tables ── */
+    .table-container {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dark);
+      border-radius: 4px;
+      overflow-x: auto;
+      margin-bottom: 2rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    th {
+      background: rgba(0, 0, 0, 0.4);
+      padding: 1rem 1.25rem;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border-dark);
+      white-space: nowrap;
+    }
+    td {
+      padding: 1.15rem 1.25rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      font-size: 0.9rem;
+      vertical-align: middle;
+    }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 3px 8px;
+      border-radius: 3px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .status-confirmed { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .status-draft { background: rgba(142, 142, 159, 0.15); color: #a1a1b5; border: 1px solid rgba(142, 142, 159, 0.3); }
+    .status-soldout { background: rgba(255, 51, 68, 0.15); color: #ff5264; border: 1px solid rgba(255, 51, 68, 0.3); }
+    .status-past { background: rgba(85, 85, 98, 0.15); color: #6b6b7d; border: 1px solid rgba(85, 85, 98, 0.3); }
+    .status-new { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); }
+    .status-booked { background: rgba(212, 175, 55, 0.15); color: var(--accent-gold); border: 1px solid rgba(212, 175, 55, 0.3); }
+
+    /* Inline Edit Inputs */
+    .inline-edit-input {
+      background: transparent;
+      border: 1px dashed transparent;
+      color: #fff;
+      font-family: inherit;
+      font-size: inherit;
+      padding: 4px 6px;
+      border-radius: 2px;
+      transition: all 0.2s ease;
+      width: 100%;
+    }
+    .inline-edit-input:hover { border-color: rgba(255,255,255,0.2); background: rgba(255,255,255,0.03); }
+    .inline-edit-input:focus {
+      background: #000;
+      border: 1px solid var(--accent-gold);
+      outline: none;
+      box-shadow: 0 0 8px var(--accent-gold-glow);
+    }
+
+    /* ── Flyers & Media Grids ── */
+    .flyer-thumb {
+      width: 48px;
+      height: 60px;
+      object-fit: cover;
+      border-radius: 3px;
+      border: 1px solid var(--border-dark);
+      background: #000;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    .flyer-thumb:hover { transform: scale(1.15); border-color: var(--accent-gold); }
+
+    .media-card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+    .media-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dark);
+      border-radius: 4px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+    .media-card:hover {
+      border-color: rgba(212, 175, 55, 0.4);
+      transform: translateY(-3px);
+    }
+    .media-preview-box {
+      width: 100%;
+      height: 220px;
+      background: #000;
+      position: relative;
+      overflow: hidden;
+    }
+    .media-preview-box img, .media-preview-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .media-tag-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(4px);
+      padding: 3px 8px;
+      border-radius: 3px;
+      font-size: 9px;
+      font-family: var(--font-mono);
+      color: var(--accent-gold);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+    }
+    .media-card-body { padding: 1.25rem; flex: 1; display: flex; flex-direction: column; }
+    .media-card-title { font-size: 0.95rem; font-weight: 600; color: #fff; margin-bottom: 0.4rem; }
+    .media-card-desc { font-size: 0.8rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 1rem; }
+
+    /* ── Modals ── */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(12px);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .modal-backdrop.active { display: flex; animation: modalFade 0.2s ease-out; }
+    @keyframes modalFade { from { opacity: 0; } to { opacity: 1; } }
+
+    .modal-panel {
+      background: #111116;
+      border: 1px solid var(--border-dark);
+      border-radius: 4px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.9), 0 0 30px rgba(212, 175, 55, 0.08);
+    }
+    .modal-header {
+      padding: 1.5rem 2rem;
+      border-bottom: 1px solid var(--border-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-header h3 { font-size: 1.1rem; color: #fff; }
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1.5rem;
+      line-height: 1;
+    }
+    .modal-close:hover { color: #fff; }
+    .modal-body { padding: 2rem; display: flex; flex-direction: column; gap: 1.25rem; }
+    .modal-footer {
+      padding: 1.25rem 2rem;
+      border-top: 1px solid var(--border-dark);
+      background: rgba(0, 0, 0, 0.2);
+      display: flex;
+      justify-content: flex-end;
+      gap: 1rem;
+    }
+
+    /* ── Form Controls ── */
+    .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+    .form-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .form-input, .form-select, .form-textarea {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--border-dark);
+      color: #fff;
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      padding: 0.75rem 1rem;
+      border-radius: 3px;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 10px var(--accent-gold-glow);
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+    /* ── Instagram Flyer Dimension Validator Box ── */
+    .flyer-upload-box {
+      border: 2px dashed var(--border-dark);
+      border-radius: 4px;
+      padding: 1.5rem;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.2);
+      cursor: pointer;
+      position: relative;
+      transition: all 0.2s ease;
+    }
+    .flyer-upload-box:hover { border-color: var(--accent-gold); background: rgba(212, 175, 55, 0.03); }
+    .flyer-spec-tags {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+    .spec-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 2px 7px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 2px;
+      color: var(--accent-cyan);
+    }
+    .validation-feedback {
+      margin-top: 0.75rem;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      display: none;
+    }
+    .validation-feedback.valid { display: block; color: var(--accent-emerald); }
+    .validation-feedback.invalid { display: block; color: var(--accent-red); }
+
+    /* ── Toast Notifications ── */
+    #toast-container {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .toast {
+      background: #181820;
+      border: 1px solid var(--accent-gold);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+      padding: 0.9rem 1.4rem;
+      border-radius: 3px;
+      font-size: 0.85rem;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      animation: slideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+      #sidebar { transform: translateX(-100%); }
+      #sidebar.open { transform: translateX(0); }
+      #main-content { margin-left: 0; width: 100%; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══ SIDEBAR NAVIGATION ═══ -->
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <div class="brand-group">
+        <div class="brand-knot"></div>
+        <div>
+          <div class="brand-name">R2G SERVICES</div>
+          <div style="font-size: 8px; color: var(--text-dim); font-family: var(--font-mono);">RAVE TO GRAVE LTD</div>
+        </div>
+      </div>
+      <span class="brand-badge">PRO v2.6</span>
+    </div>
+
+    <ul class="nav-list">
+      <li class="nav-item active" data-target="overview">
+        <button>
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <span>Dashboard</span>
+        </button>
+      </li>
+      <li class="nav-item" data-target="events">
+        <button>
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>Events &amp; Flyers</span>
+          <span class="nav-counter" id="badge-events">0</span>
+        </button>
+      </li>
+      <li class="nav-item" data-target="artists">
+        <button>
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2a5 5 0 0 1 5 5v3a5 5 0 0 1-10 0V7a5 5 0 0 1 5-5z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          <span>Artist Roster</span>
+          <span class="nav-counter" id="badge-artists">0</span>
+        </button>
+      </li>
+      <li class="nav-item" data-target="gallery">
+        <button>
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          <span>Showcase Gallery</span>
+          <span class="nav-counter" id="badge-gallery">0</span>
+        </button>
+      </li>
+      <li class="nav-item" data-target="inquiries">
+        <button>
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          <span>Leads &amp; Inbox</span>
+          <span class="nav-counter" id="badge-inquiries" style="background: var(--accent-red); color: #fff;">0</span>
+        </button>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <div class="user-avatar">LO</div>
+      <div class="user-info">
+        <div class="user-name">LO &middot; Creative Director</div>
+        <div class="user-role">ADMIN ACCESS &bull; ACTIVE</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ═══ MAIN APPLICATION VIEWPORT ═══ -->
+  <main id="main-content">
+    
+    <!-- Top Action Status Bar -->
+    <header id="top-bar">
+      <div class="top-left">
+        <span class="page-title" id="current-section-title">DASHBOARD OVERVIEW</span>
+        <div class="status-pulse">
+          <span class="pulse-dot"></span>
+          <span>SYSTEM LIVE &bull; 8000</span>
+        </div>
+      </div>
+      <div class="top-right">
+        <a href="../" target="_blank" class="btn btn-ghost">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          <span>Live Website</span>
+        </a>
+        <button class="btn btn-gold" onclick="openEventModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>New Event</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      
+      <!-- ── SECTION: OVERVIEW ── -->
+      <section id="sec-overview" class="panel-section active">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Active Tours &amp; Dates</span>
+            <span class="kpi-val" id="kpi-events-count">0</span>
+            <span class="kpi-sub" id="kpi-confirmed-sub">0 Confirmed &middot; 0 Draft</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Managed Roster</span>
+            <span class="kpi-val" id="kpi-artists-count">0</span>
+            <span class="kpi-sub">International &amp; Domestic DJs</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Showcase Assets</span>
+            <span class="kpi-val" id="kpi-gallery-count">0</span>
+            <span class="kpi-sub">High-Res Masonry Photos</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Client Inquiries</span>
+            <span class="kpi-val" id="kpi-inquiries-count" style="color: var(--accent-gold);">0</span>
+            <span class="kpi-sub" id="kpi-new-inq-sub">0 Pending review</span>
+          </div>
+        </div>
+
+        <div class="module-header">
+          <div class="module-title-wrap">
+            <h2>Priority Dispatch Desk</h2>
+            <p>Immediate event production checkpoints, live booking requests, and fast routing actions.</p>
+          </div>
+          <button class="btn btn-ghost" onclick="exportLeadsCsv()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Export Client Leads (CSV)</span>
+          </button>
+        </div>
+
+        <!-- Quick Inquiries Table in Overview -->
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Sender &amp; Contact</th>
+                <th>Inquiry Type</th>
+                <th>Status</th>
+                <th>Target Date</th>
+                <th>Message Snippet</th>
+                <th>Quick Action</th>
+              </tr>
+            </thead>
+            <tbody id="overview-inquiries-body">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ── SECTION: EVENTS & FLYERS ── -->
+      <section id="sec-events" class="panel-section">
+        <div class="module-header">
+          <div class="module-title-wrap">
+            <h2>Upcoming Events &amp; Flyer Manager</h2>
+            <p>Curate tour dates, enforce 4:5 / 1:1 flyer dimensions, and manage direct ticketing URLs.</p>
+          </div>
+          <div class="filter-bar">
+            <button class="filter-tab active" onclick="filterEvents('ALL', this)">All</button>
+            <button class="filter-tab" onclick="filterEvents('CONFIRMED', this)">Confirmed</button>
+            <button class="filter-tab" onclick="filterEvents('DRAFT', this)">Drafts</button>
+            <button class="filter-tab" onclick="filterEvents('SOLD_OUT', this)">Sold Out</button>
+            <button class="filter-tab" onclick="filterEvents('PAST', this)">Past</button>
+            <button class="btn btn-gold" onclick="openEventModal()" style="margin-left: 0.5rem;">+ Create Event</button>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Flyer</th>
+                <th>Event Title &amp; Venue</th>
+                <th>Status</th>
+                <th>Date &amp; Doors (Inline Edit)</th>
+                <th>Musical Genre (Inline Edit)</th>
+                <th>Capacity</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="events-table-body">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ── SECTION: ARTIST ROSTER ── -->
+      <section id="sec-artists" class="panel-section">
+        <div class="module-header">
+          <div class="module-title-wrap">
+            <h2>Artist Roster &amp; Profiles</h2>
+            <p>Manage represented talent, set tour ranking priorities, and configure social audio channels.</p>
+          </div>
+          <button class="btn btn-gold" onclick="openArtistModal()">+ Add Artist</button>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Press Shot</th>
+                <th>Stage Name</th>
+                <th>Primary Genre</th>
+                <th>Origin</th>
+                <th>Social Links</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="artists-table-body">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ── SECTION: SHOWCASE GALLERY ── -->
+      <section id="sec-gallery" class="panel-section">
+        <div class="module-header">
+          <div class="module-title-wrap">
+            <h2>Showcase &amp; Live Gallery</h2>
+            <p>Manage event imagery, pin hero highlights, and tag city locations.</p>
+          </div>
+          <button class="btn btn-gold" onclick="openGalleryModal()">+ Upload Media</button>
+        </div>
+
+        <div class="media-card-grid" id="gallery-grid">
+          <!-- Rendered via JS -->
+        </div>
+      </section>
+
+      <!-- ── SECTION: INQUIRIES & LEADS ── -->
+      <section id="sec-inquiries" class="panel-section">
+        <div class="module-header">
+          <div class="module-title-wrap">
+            <h2>Inquiries &amp; Leads Inbox</h2>
+            <p>Direct promoter routing, venue partnership proposals, and artist booking leads.</p>
+          </div>
+          <button class="btn btn-gold" onclick="exportLeadsCsv()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Download CSV Leads</span>
+          </button>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Sender</th>
+                <th>Email &amp; Phone</th>
+                <th>Inquiry Type</th>
+                <th>Lead Status</th>
+                <th>Received Date</th>
+                <th>Message Brief</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="inquiries-table-body">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ═══ MODAL: EVENT CREATE / EDIT ═══ -->
+  <div class="modal-backdrop" id="event-modal">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 id="event-modal-title">New Event Curation</h3>
+        <button class="modal-close" onclick="closeModal('event-modal')">&times;</button>
+      </div>
+      <form id="event-form" onsubmit="saveEventForm(event)">
+        <div class="modal-body">
+          <input type="hidden" id="event-id">
+
+          <div class="form-group">
+            <label class="form-label">Event Title</label>
+            <input type="text" id="event-title" class="form-input" placeholder="e.g. R2G Presents: Subterrane" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Event Status</label>
+              <select id="event-status" class="form-select">
+                <option value="DRAFT">Draft</option>
+                <option value="CONFIRMED" selected>Confirmed</option>
+                <option value="SOLD_OUT">Sold Out</option>
+                <option value="PAST">Past</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Musical Genre Tag</label>
+              <input type="text" id="event-genre" class="form-input" placeholder="e.g. Industrial Techno" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Date &amp; Time</label>
+              <input type="datetime-local" id="event-date" class="form-input" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Doors Open Time</label>
+              <input type="text" id="event-doors" class="form-input" placeholder="e.g. 22:00">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">City</label>
+              <input type="text" id="event-city" class="form-input" placeholder="e.g. Mumbai" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Venue Designation</label>
+              <input type="text" id="event-venue" class="form-input" placeholder="e.g. AntiSOCIAL" required>
+            </div>
+          </div>
+
+          <!-- Flyer Asset Spec & Validator -->
+          <div class="form-group">
+            <label class="form-label">Instagram-Ready Flyer Asset URL</label>
+            <input type="text" id="event-flyer-url" class="form-input" placeholder="e.g. assets/ig_4.jpg" onchange="validateFlyerImage(this.value)">
+            <div class="flyer-spec-tags">
+              <span class="spec-tag">4:5 Vertical (1080&times;1350)</span>
+              <span class="spec-tag">1:1 Square (1080&times;1080)</span>
+            </div>
+            <div id="flyer-validation-msg" class="validation-feedback"></div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Ticketing / RSVP Link</label>
+              <input type="url" id="event-ticket-url" class="form-input" placeholder="https://insider.in/... or mailto:">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Venue Capacity</label>
+              <input type="number" id="event-capacity" class="form-input" placeholder="650">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Concept Brief / Production Details</label>
+            <textarea id="event-brief" class="form-textarea" rows="3" placeholder="Describe staging, lighting arrays, sound rig..."></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" onclick="closeModal('event-modal')">Cancel</button>
+          <button type="submit" class="btn btn-gold">Save Event</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ═══ MODAL: ARTIST CREATE / EDIT ═══ -->
+  <div class="modal-backdrop" id="artist-modal">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 id="artist-modal-title">Roster Talent Profile</h3>
+        <button class="modal-close" onclick="closeModal('artist-modal')">&times;</button>
+      </div>
+      <form id="artist-form" onsubmit="saveArtistForm(event)">
+        <div class="modal-body">
+          <input type="hidden" id="artist-id">
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Stage Name</label>
+              <input type="text" id="artist-name" class="form-input" placeholder="e.g. Kinetic" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Primary Sound / Genre</label>
+              <input type="text" id="artist-genre" class="form-input" placeholder="e.g. Peak-Time Techno" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Origin City</label>
+              <input type="text" id="artist-city" class="form-input" placeholder="e.g. Berlin" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Country</label>
+              <input type="text" id="artist-country" class="form-input" placeholder="e.g. Germany" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Press Shot Photo URL (1:1 or 4:5)</label>
+            <input type="text" id="artist-photo" class="form-input" placeholder="e.g. assets/artist1.jpg" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Instagram Handle</label>
+              <input type="text" id="artist-ig" class="form-input" placeholder="@handle">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Soundcloud URL</label>
+              <input type="url" id="artist-sc" class="form-input" placeholder="https://soundcloud.com/...">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Artist Bio (2–3 sentences)</label>
+            <textarea id="artist-bio" class="form-textarea" rows="3" placeholder="Artist background, resident clubs, label releases..."></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" onclick="closeModal('artist-modal')">Cancel</button>
+          <button type="submit" class="btn btn-gold">Save Profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ═══ MODAL: GALLERY MEDIA CREATE ═══ -->
+  <div class="modal-backdrop" id="gallery-modal">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3>Upload Showcase Media</h3>
+        <button class="modal-close" onclick="closeModal('gallery-modal')">&times;</button>
+      </div>
+      <form id="gallery-form" onsubmit="saveGalleryForm(event)">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label">Media Title</label>
+            <input type="text" id="gal-title" class="form-input" placeholder="e.g. Warehouse Rigging" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Media Type</label>
+              <select id="gal-type" class="form-select">
+                <option value="IMAGE">Image</option>
+                <option value="VIDEO">Video Embed</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Aspect Ratio Preset</label>
+              <select id="gal-ratio" class="form-select">
+                <option value="SQUARE_1_1">1:1 Square (Feed)</option>
+                <option value="PORTRAIT_4_5">4:5 Vertical (Portrait)</option>
+                <option value="LANDSCAPE_16_9">16:9 Widescreen</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Media URL / Local Path</label>
+            <input type="text" id="gal-url" class="form-input" placeholder="assets/ig_1.jpg" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Location / City Attribution</label>
+              <input type="text" id="gal-loc" class="form-input" placeholder="e.g. Goa Open Air">
+            </div>
+            <div class="form-group" style="justify-content: center; margin-top: 1.5rem;">
+              <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; color: #fff; cursor: pointer;">
+                <input type="checkbox" id="gal-featured">
+                <span>Pin to Homepage Showcase</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Caption / Production Credit</label>
+            <textarea id="gal-caption" class="form-textarea" rows="2" placeholder="Laser design, venue sound rig..."></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" onclick="closeModal('gallery-modal')">Cancel</button>
+          <button type="submit" class="btn btn-gold">Publish Media</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ═══ MODAL: INQUIRY QUICK REPLY ═══ -->
+  <div class="modal-backdrop" id="inquiry-modal">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 id="inquiry-modal-title">Client Lead Details</h3>
+        <button class="modal-close" onclick="closeModal('inquiry-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="background: rgba(0,0,0,0.3); padding: 1.25rem; border-radius: 4px; border: 1px solid var(--border-dark);">
+          <div style="font-size: 1.1rem; font-weight: 700; color: #fff;" id="modal-inq-sender"></div>
+          <div style="font-family: var(--font-mono); font-size: 11px; color: var(--accent-gold); margin-top: 0.2rem;" id="modal-inq-contact"></div>
+          <div style="margin-top: 0.85rem; font-size: 0.9rem; color: var(--text-muted); line-height: 1.6;" id="modal-inq-message"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Update Status</label>
+          <select id="modal-inq-status" class="form-select" onchange="updateInquiryStatusFromModal()">
+            <option value="NEW">New Lead</option>
+            <option value="IN_PROGRESS">In Progress</option>
+            <option value="BOOKED">Booked</option>
+            <option value="ARCHIVED">Archived</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Fast Mailto Dispatch</label>
+          <a href="#" id="modal-inq-reply-btn" class="btn btn-gold" style="justify-content: center;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            <span>Launch Email Composer</span>
+          </a>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('inquiry-modal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+
+  <!-- ═══ CLIENT JAVASCRIPT APP ═══ -->
+  <script>
+    // State Store with LocalStorage fallback & API Sync
+    let state = {
+      events: [],
+      artists: [],
+      gallery: [],
+      inquiries: [],
+      currentFilter: 'ALL',
+      selectedInquiry: null
+    };
+
+    // Navigation Switcher
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', () => {
+        document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+        document.querySelectorAll('.panel-section').forEach(s => s.classList.remove('active'));
+        item.classList.add('active');
+        const target = item.getAttribute('data-target');
+        const section = document.getElementById('sec-' + target);
+        if (section) section.classList.add('active');
+        document.getElementById('current-section-title').textContent = target.toUpperCase() + ' MANAGER';
+      });
+    });
+
+    // Toast Dispatcher
+    function showToast(msg) {
+      const c = document.getElementById('toast-container');
+      const t = document.createElement('div');
+      t.className = 'toast';
+      t.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg><span>${msg}</span>`;
+      c.appendChild(t);
+      setTimeout(() => { t.remove(); }, 3200);
+    }
+
+    // Modal Helpers
+    function openModal(id) { document.getElementById(id).classList.add('active'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+    // Initial Load & API Hydration
+    async function loadData() {
+      try {
+        const [resEv, resArt, resGal, resInq] = await Promise.all([
+          fetch('/api/events').then(r => r.json()),
+          fetch('/api/artists').then(r => r.json()),
+          fetch('/api/gallery').then(r => r.json()),
+          fetch('/api/inquiries').then(r => r.json())
+        ]);
+        state.events = resEv;
+        state.artists = resArt;
+        state.gallery = resGal;
+        state.inquiries = resInq;
+      } catch (e) {
+        console.warn('API sync fallback to cached storage:', e);
+        const cached = localStorage.getItem('r2g_admin_cache');
+        if (cached) {
+          state = JSON.parse(cached);
+        }
+      }
+      renderAll();
+    }
+
+    function syncState() {
+      localStorage.setItem('r2g_admin_cache', JSON.stringify(state));
+      renderAll();
+    }
+
+    function renderAll() {
+      renderKPIs();
+      renderEvents();
+      renderArtists();
+      renderGallery();
+      renderInquiries();
+    }
+
+    // ── 1. KPI Render ──
+    function renderKPIs() {
+      const confirmed = state.events.filter(e => e.status === 'CONFIRMED').length;
+      const draft = state.events.filter(e => e.status === 'DRAFT').length;
+      const newInq = state.inquiries.filter(i => i.status === 'NEW').length;
+
+      document.getElementById('kpi-events-count').textContent = state.events.length;
+      document.getElementById('kpi-confirmed-sub').textContent = `${confirmed} Confirmed · ${draft} Draft`;
+      document.getElementById('kpi-artists-count').textContent = state.artists.length;
+      document.getElementById('kpi-gallery-count').textContent = state.gallery.length;
+      document.getElementById('kpi-inquiries-count').textContent = state.inquiries.length;
+      document.getElementById('kpi-new-inq-sub').textContent = `${newInq} Pending review`;
+
+      document.getElementById('badge-events').textContent = state.events.length;
+      document.getElementById('badge-artists').textContent = state.artists.length;
+      document.getElementById('badge-gallery').textContent = state.gallery.length;
+      document.getElementById('badge-inquiries').textContent = newInq;
+    }
+
+    // ── 2. Events Render & Inline Edit ──
+    function filterEvents(status, btn) {
+      state.currentFilter = status;
+      document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderEvents();
+    }
+
+    function renderEvents() {
+      const tbody = document.getElementById('events-table-body');
+      tbody.innerHTML = '';
+      
+      let filtered = state.events;
+      if (state.currentFilter !== 'ALL') {
+        filtered = filtered.filter(e => e.status === state.currentFilter);
+      }
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-dim); padding: 2.5rem;">No events found matching current filter.</td></tr>`;
+        return;
+      }
+
+      filtered.forEach(ev => {
+        const tr = document.createElement('tr');
+        const formattedDate = new Date(ev.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+        
+        let statusClass = 'status-draft';
+        if (ev.status === 'CONFIRMED') statusClass = 'status-confirmed';
+        else if (ev.status === 'SOLD_OUT') statusClass = 'status-soldout';
+        else if (ev.status === 'PAST') statusClass = 'status-past';
+
+        tr.innerHTML = `
+          <td><img src="${ev.flyerUrl || 'assets/hero.jpg'}" class="flyer-thumb" alt="Flyer"></td>
+          <td>
+            <div style="font-weight: 600; color: #fff;">${ev.title}</div>
+            <div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">${ev.venue} &bull; ${ev.city}</div>
+          </td>
+          <td>
+            <select class="form-select status-badge ${statusClass}" onchange="updateEventStatus('${ev.id}', this.value)" style="border: none; background: transparent; font-size: 10px;">
+              <option value="DRAFT" ${ev.status === 'DRAFT' ? 'selected' : ''}>DRAFT</option>
+              <option value="CONFIRMED" ${ev.status === 'CONFIRMED' ? 'selected' : ''}>CONFIRMED</option>
+              <option value="SOLD_OUT" ${ev.status === 'SOLD_OUT' ? 'selected' : ''}>SOLD OUT</option>
+              <option value="PAST" ${ev.status === 'PAST' ? 'selected' : ''}>PAST</option>
+            </select>
+          </td>
+          <td>
+            <input type="text" class="inline-edit-input" value="${formattedDate} (${ev.doorsTime || '22:00'})" onchange="updateEventDateDoors('${ev.id}', this.value)" title="Click to edit date/doors directly">
+          </td>
+          <td>
+            <input type="text" class="inline-edit-input" value="${ev.genre}" onchange="updateEventGenre('${ev.id}', this.value)" title="Click to edit musical genre">
+          </td>
+          <td class="mono">${ev.capacity || 500} pax</td>
+          <td>
+            <div style="display: flex; gap: 0.4rem;">
+              <button class="btn btn-ghost" style="padding: 4px 8px;" onclick="editEvent('${ev.id}')" title="Edit">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              </button>
+              <button class="btn btn-ghost" style="padding: 4px 8px; color: var(--accent-red);" onclick="deleteEvent('${ev.id}')" title="Delete">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              </button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function updateEventStatus(id, newStatus) {
+      const ev = state.events.find(e => e.id === id);
+      if (ev) {
+        ev.status = newStatus;
+        syncState();
+        fetch('/api/events/' + id, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: newStatus }) });
+        showToast(`Event status updated to ${newStatus}`);
+      }
+    }
+
+    async function updateEventGenre(id, newGenre) {
+      const ev = state.events.find(e => e.id === id);
+      if (ev) {
+        ev.genre = newGenre;
+        syncState();
+        fetch('/api/events/' + id, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ genre: newGenre }) });
+        showToast('Genre updated successfully');
+      }
+    }
+
+    async function updateEventDateDoors(id, rawVal) {
+      const ev = state.events.find(e => e.id === id);
+      if (ev) {
+        showToast('Rescheduled event timing updated');
+        fetch('/api/events/' + id, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ conceptBrief: ev.conceptBrief + ` (Updated: ${rawVal})` }) });
+      }
+    }
+
+    function openEventModal() {
+      document.getElementById('event-form').reset();
+      document.getElementById('event-id').value = '';
+      document.getElementById('event-modal-title').textContent = 'New Event Curation';
+      openModal('event-modal');
+    }
+
+    function editEvent(id) {
+      const ev = state.events.find(e => e.id === id);
+      if (!ev) return;
+      document.getElementById('event-id').value = ev.id;
+      document.getElementById('event-title').value = ev.title;
+      document.getElementById('event-status').value = ev.status;
+      document.getElementById('event-genre').value = ev.genre;
+      document.getElementById('event-date').value = ev.date ? ev.date.substring(0, 16) : '';
+      document.getElementById('event-doors').value = ev.doorsTime || '22:00';
+      document.getElementById('event-city').value = ev.city;
+      document.getElementById('event-venue').value = ev.venue;
+      document.getElementById('event-flyer-url').value = ev.flyerUrl;
+      document.getElementById('event-ticket-url').value = ev.ticketUrl || '';
+      document.getElementById('event-capacity').value = ev.capacity || 500;
+      document.getElementById('event-brief').value = ev.conceptBrief || '';
+      document.getElementById('event-modal-title').textContent = 'Edit Event: ' + ev.title;
+      openModal('event-modal');
+    }
+
+    async function saveEventForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('event-id').value;
+      const payload = {
+        title: document.getElementById('event-title').value,
+        status: document.getElementById('event-status').value,
+        genre: document.getElementById('event-genre').value,
+        date: new Date(document.getElementById('event-date').value).toISOString(),
+        doorsTime: document.getElementById('event-doors').value,
+        city: document.getElementById('event-city').value,
+        venue: document.getElementById('event-venue').value,
+        flyerUrl: document.getElementById('event-flyer-url').value || 'assets/hero.jpg',
+        ticketUrl: document.getElementById('event-ticket-url').value,
+        capacity: Number(document.getElementById('event-capacity').value),
+        conceptBrief: document.getElementById('event-brief').value
+      };
+
+      if (id) {
+        // Update
+        const idx = state.events.findIndex(ev => ev.id === id);
+        if (idx !== -1) state.events[idx] = { ...state.events[idx], ...payload };
+        await fetch('/api/events/' + id, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        showToast('Event updated successfully');
+      } else {
+        // Create
+        payload.id = 'ev-' + Date.now();
+        state.events.unshift(payload);
+        await fetch('/api/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        showToast('New event deployed to calendar');
+      }
+      closeModal('event-modal');
+      syncState();
+    }
+
+    async function deleteEvent(id) {
+      if (!confirm('Are you sure you want to delete this event?')) return;
+      state.events = state.events.filter(e => e.id !== id);
+      await fetch('/api/events/' + id, { method: 'DELETE' });
+      syncState();
+      showToast('Event removed from platform');
+    }
+
+    function validateFlyerImage(url) {
+      const msg = document.getElementById('flyer-validation-msg');
+      if (!url) { msg.style.display = 'none'; return; }
+      const img = new Image();
+      img.onload = function() {
+        const ratio = (this.width / this.height).toFixed(2);
+        if (ratio === '0.80' || Math.abs(ratio - 0.8) < 0.05) {
+          msg.className = 'validation-feedback valid';
+          msg.textContent = `✓ Instagram 4:5 Verified (${this.width}x${this.height}px)`;
+        } else if (ratio === '1.00') {
+          msg.className = 'validation-feedback valid';
+          msg.textContent = `✓ Instagram 1:1 Square Verified (${this.width}x${this.height}px)`;
+        } else {
+          msg.className = 'validation-feedback invalid';
+          msg.textContent = `⚠ Non-standard ratio (${this.width}x${this.height}px). Recommend 1080x1350 (4:5) or 1080x1080 (1:1).`;
+        }
+      };
+      img.onerror = function() {
+        msg.className = 'validation-feedback invalid';
+        msg.textContent = '⚠ Could not load image preview from specified URL';
+      };
+      img.src = url;
+    }
+
+    // ── 3. Artists Render ──
+    function renderArtists() {
+      const tbody = document.getElementById('artists-table-body');
+      tbody.innerHTML = '';
+      state.artists.forEach(art => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><img src="${art.pressShotUrl || 'assets/artist1.jpg'}" style="width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-dark);"></td>
+          <td>
+            <div style="font-weight: 700; color: #fff;">${art.stageName}</div>
+            <div style="font-size: 11px; color: var(--text-dim); font-family: var(--font-mono);">${art.bio ? art.bio.substring(0, 48) + '...' : ''}</div>
+          </td>
+          <td><span style="font-family: var(--font-mono); font-size: 11px; color: var(--accent-gold);">${art.primaryGenre}</span></td>
+          <td>${art.originCity}, ${art.originCountry}</td>
+          <td>
+            <div style="display: flex; gap: 0.5rem; font-family: var(--font-mono); font-size: 11px;">
+              ${art.instagramHandle ? `<span style="color: var(--accent-cyan);">${art.instagramHandle}</span>` : ''}
+              ${art.soundcloudUrl ? `<a href="${art.soundcloudUrl}" target="_blank" style="color: var(--text-muted);">&#x25B6; SC</a>` : ''}
+            </div>
+          </td>
+          <td><span class="status-badge status-confirmed">REPRESENTED</span></td>
+          <td>
+            <div style="display: flex; gap: 0.4rem;">
+              <button class="btn btn-ghost" style="padding: 4px 8px;" onclick="deleteArtist('${art.id}')" title="Delete">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+              </button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function openArtistModal() {
+      document.getElementById('artist-form').reset();
+      openModal('artist-modal');
+    }
+
+    async function saveArtistForm(e) {
+      e.preventDefault();
+      const payload = {
+        stageName: document.getElementById('artist-name').value,
+        primaryGenre: document.getElementById('artist-genre').value,
+        originCity: document.getElementById('artist-city').value,
+        originCountry: document.getElementById('artist-country').value,
+        pressShotUrl: document.getElementById('artist-photo').value,
+        instagramHandle: document.getElementById('artist-ig').value,
+        soundcloudUrl: document.getElementById('artist-sc').value,
+        bio: document.getElementById('artist-bio').value
+      };
+      payload.id = 'art-' + Date.now();
+      state.artists.push(payload);
+      await fetch('/api/artists', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      closeModal('artist-modal');
+      syncState();
+      showToast('Artist profile published to roster');
+    }
+
+    async function deleteArtist(id) {
+      if (!confirm('Remove artist from roster?')) return;
+      state.artists = state.artists.filter(a => a.id !== id);
+      await fetch('/api/artists/' + id, { method: 'DELETE' });
+      syncState();
+      showToast('Artist removed');
+    }
+
+    // ── 4. Showcase Gallery Render ──
+    function renderGallery() {
+      const grid = document.getElementById('gallery-grid');
+      grid.innerHTML = '';
+      state.gallery.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'media-card';
+        div.innerHTML = `
+          <div class="media-preview-box">
+            <img src="${item.mediaUrl}" alt="${item.title}" loading="lazy">
+            <span class="media-tag-badge">${item.location || 'India'} &bull; ${item.aspectRatio.replace('_', ' ')}</span>
+          </div>
+          <div class="media-card-body">
+            <div class="media-card-title">${item.title}</div>
+            <div class="media-card-desc">${item.caption || 'Live showcase capture'}</div>
+            <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center;">
+              <span class="status-badge ${item.isFeatured ? 'status-booked' : 'status-draft'}">${item.isFeatured ? 'FEATURED' : 'STANDARD'}</span>
+              <button class="btn btn-ghost" style="padding: 4px 8px; color: var(--accent-red);" onclick="deleteGalleryItem('${item.id}')">&times; Remove</button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(div);
+      });
+    }
+
+    function openGalleryModal() {
+      document.getElementById('gallery-form').reset();
+      openModal('gallery-modal');
+    }
+
+    async function saveGalleryForm(e) {
+      e.preventDefault();
+      const payload = {
+        title: document.getElementById('gal-title').value,
+        mediaType: document.getElementById('gal-type').value,
+        aspectRatio: document.getElementById('gal-ratio').value,
+        mediaUrl: document.getElementById('gal-url').value,
+        location: document.getElementById('gal-loc').value,
+        isFeatured: document.getElementById('gal-featured').checked,
+        caption: document.getElementById('gal-caption').value
+      };
+      payload.id = 'gal-' + Date.now();
+      state.gallery.unshift(payload);
+      await fetch('/api/gallery', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      closeModal('gallery-modal');
+      syncState();
+      showToast('Showcase media item published');
+    }
+
+    async function deleteGalleryItem(id) {
+      state.gallery = state.gallery.filter(g => g.id !== id);
+      await fetch('/api/gallery/' + id, { method: 'DELETE' });
+      syncState();
+      showToast('Media removed');
+    }
+
+    // ── 5. Inquiries Render & Fast Action ──
+    function renderInquiries() {
+      const tbody = document.getElementById('inquiries-table-body');
+      const overviewBody = document.getElementById('overview-inquiries-body');
+      tbody.innerHTML = '';
+      overviewBody.innerHTML = '';
+
+      state.inquiries.forEach((inq, idx) => {
+        let statusBadge = 'status-new';
+        if (inq.status === 'BOOKED') statusBadge = 'status-booked';
+        else if (inq.status === 'IN_PROGRESS') statusBadge = 'status-confirmed';
+        else if (inq.status === 'ARCHIVED') statusBadge = 'status-past';
+
+        const row = `
+          <td>
+            <div style="font-weight: 600; color: #fff;">${inq.senderName}</div>
+            <div style="font-size: 11px; color: var(--text-dim); font-family: var(--font-mono);">${inq.budgetRange || 'Flexible Budget'}</div>
+          </td>
+          <td class="mono" style="font-size: 11px;">
+            <div>${inq.email}</div>
+            <div style="color: var(--text-muted);">${inq.phone || 'No phone'}</div>
+          </td>
+          <td><span class="status-badge status-draft">${inq.inquiryType.replace('_', ' ')}</span></td>
+          <td>
+            <select class="form-select status-badge ${statusBadge}" onchange="updateInquiryStatus('${inq.id}', this.value)" style="border: none; background: transparent; font-size: 10px;">
+              <option value="NEW" ${inq.status === 'NEW' ? 'selected' : ''}>NEW</option>
+              <option value="IN_PROGRESS" ${inq.status === 'IN_PROGRESS' ? 'selected' : ''}>IN PROGRESS</option>
+              <option value="BOOKED" ${inq.status === 'BOOKED' ? 'selected' : ''}>BOOKED</option>
+              <option value="ARCHIVED" ${inq.status === 'ARCHIVED' ? 'selected' : ''}>ARCHIVED</option>
+            </select>
+          </td>
+          <td class="mono" style="font-size: 11px;">${new Date(inq.createdAt).toLocaleDateString()}</td>
+          <td style="max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-muted);">${inq.message}</td>
+          <td>
+            <button class="btn btn-ghost" style="padding: 4px 10px; font-size: 11px;" onclick="inspectInquiry('${inq.id}')">Inspect &rarr;</button>
+          </td>
+        `;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = row;
+        tbody.appendChild(tr);
+
+        if (idx < 5) {
+          const otr = document.createElement('tr');
+          otr.innerHTML = `
+            <td><strong>${inq.senderName}</strong><br><span style="font-size: 10px; color: var(--text-dim); font-family: var(--font-mono);">${inq.email}</span></td>
+            <td><span class="status-badge status-draft">${inq.inquiryType.replace('_', ' ')}</span></td>
+            <td><span class="status-badge ${statusBadge}">${inq.status}</span></td>
+            <td class="mono" style="font-size: 11px;">${inq.targetDate ? new Date(inq.targetDate).toLocaleDateString() : 'TBD'}</td>
+            <td style="max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.85rem; color: var(--text-muted);">${inq.message}</td>
+            <td><button class="btn btn-ghost" style="padding: 3px 8px; font-size: 10px;" onclick="inspectInquiry('${inq.id}')">Open</button></td>
+          `;
+          overviewBody.appendChild(otr);
+        }
+      });
+    }
+
+    async function updateInquiryStatus(id, newStatus) {
+      const inq = state.inquiries.find(i => i.id === id);
+      if (inq) {
+        inq.status = newStatus;
+        syncState();
+        fetch('/api/inquiries/' + id, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: newStatus }) });
+        showToast(`Lead status switched to ${newStatus}`);
+      }
+    }
+
+    function inspectInquiry(id) {
+      const inq = state.inquiries.find(i => i.id === id);
+      if (!inq) return;
+      state.selectedInquiry = inq;
+      document.getElementById('modal-inq-sender').textContent = inq.senderName;
+      document.getElementById('modal-inq-contact').textContent = `${inq.email} · ${inq.phone || 'N/A'}`;
+      document.getElementById('modal-inq-message').textContent = inq.message;
+      document.getElementById('modal-inq-status').value = inq.status;
+
+      const subject = encodeURIComponent(`RE: R2G Services — ${inq.inquiryType.replace('_', ' ')} Inquiry`);
+      const body = encodeURIComponent(`Hi ${inq.senderName},\n\nThank you for reaching out to R2G Services Ltd regarding ${inq.inquiryType.replace('_', ' ')}.\n\nRegarding your inquiry:\n"${inq.message}"\n\nBest regards,\nLO\nR2G Services Ltd (Rave to Grave)\nbookings@r2gservices.com`);
+      document.getElementById('modal-inq-reply-btn').href = `mailto:${inq.email}?subject=${subject}&body=${body}`;
+
+      openModal('inquiry-modal');
+    }
+
+    function updateInquiryStatusFromModal() {
+      if (state.selectedInquiry) {
+        const val = document.getElementById('modal-inq-status').value;
+        updateInquiryStatus(state.selectedInquiry.id, val);
+      }
+    }
+
+    function exportLeadsCsv() {
+      window.location.href = '/api/inquiries/export-csv';
+      showToast('Exporting client inquiries to CSV...');
+    }
+
+    // Run On Load
+    window.addEventListener('DOMContentLoaded', loadData);
+  </script>
+</body>
+</html>
