@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Contact &amp; Bookings — R2G Services Ltd</title>
+  <meta name="description" content="Connect with R2G Services Ltd — artist bookings, tour management, event curation, and brand partnerships across India and beyond." />
+  <meta property="og:site_name" content="R2G Services Ltd" />
+  <meta property="og:title" content="Contact &amp; Bookings — R2G Services Ltd" />
+  <meta property="og:description" content="Connect with R2G Services Ltd — artist bookings, tour management, event curation, and brand partnerships across India and beyond." />
+  <meta property="og:type" content="website" />
+  <meta name="geo.region" content="IN" />
+  <meta name="geo.placename" content="Mumbai, Bangalore, Hyderabad, Goa, London" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <header class="nav">
+    <div class="nav__inner">
+      <a href="index.html" class="brand">R2G<span class="dot">.</span>&nbsp;<small>Services</small></a>
+      <nav class="nav__links">
+        <a href="index.html">Home</a>
+        <a href="events.html">Events</a>
+        <a href="artists.html">Roster</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="about.html">About</a>
+        <a href="contact.html" aria-current="page">Contact</a>
+      </nav>
+      <a href="contact.html" class="btn btn--accent nav__cta">Work with us</a>
+      <button class="burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
+    </div>
+  </header>
+  <div class="mobile-menu">
+    <a href="index.html"><span>01</span> Home</a>
+    <a href="events.html"><span>02</span> Events</a>
+    <a href="artists.html"><span>03</span> Roster</a>
+    <a href="gallery.html"><span>04</span> Gallery</a>
+    <a href="about.html"><span>05</span> About</a>
+    <a href="contact.html"><span>06</span> Contact</a>
+  </div>
+
+  <header class="pagehead wrap">
+    <span class="eyebrow reveal">Contact</span>
+    <h1 class="display reveal" data-delay="1">Let's<br>build it.</h1>
+    <p class="lead reveal" data-delay="2">Booking an artist, planning a night, or pitching a collaboration? Tell us what you have in mind.</p>
+  </header>
+
+  <section class="section" style="padding-top:clamp(20px,4vw,50px);">
+    <div class="wrap">
+      <div class="contact-grid">
+        <!-- FORM -->
+        <div class="reveal">
+          <form id="contactForm" onsubmit="submitContactForm(event)">
+            <div class="field">
+              <label for="name">Name</label>
+              <input id="name" name="name" type="text" placeholder="Your name" required />
+            </div>
+            <div class="field">
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" placeholder="you@email.com" required />
+            </div>
+            <div class="field">
+              <label for="type">Enquiry type</label>
+              <select id="type" name="type">
+                <option value="ARTIST_BOOKING">Artist booking</option>
+                <option value="TOUR_MANAGEMENT">Tour management</option>
+                <option value="EVENT_PRODUCTION">Event curation &amp; production</option>
+                <option value="VENUE_PARTNERSHIP">Venue partnership</option>
+                <option value="GENERAL">Press / general</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="message">Message</label>
+              <textarea id="message" name="message" placeholder="Dates, venue, budget, links — whatever helps." required></textarea>
+            </div>
+            <button type="submit" class="btn btn--accent">Send enquiry <span class="arrow">↗</span></button>
+            <p class="form-note">Direct routing to R2G Bookings Desk &amp; Admin Leads Inbox.</p>
+            <div class="form-success" id="contactSuccess" style="display:none; color:#4ade80; margin-top:1rem; font-family: var(--font-mono); font-size: 0.85rem;">✓ Enquiry logged — we'll be in touch shortly.</div>
+          </form>
+        </div>
+
+        <!-- DETAILS -->
+        <div class="reveal" data-delay="1">
+          <div class="contact-card">
+            <div class="row">
+              <span>General &amp; bookings</span>
+              <a href="mailto:bookings@r2gservices.com">bookings@r2gservices.com</a>
+            </div>
+            <div class="row">
+              <span>Press &amp; partnerships</span>
+              <a href="mailto:info@r2gservices.com">info@r2gservices.com</a>
+            </div>
+            <div class="row">
+              <span>Operating regions</span>
+              <p>Mumbai · Bangalore · Hyderabad · Goa · London</p>
+            </div>
+            <div class="row">
+              <span>Follow</span>
+              <a href="https://www.instagram.com/r2g.services/" target="_blank" rel="noopener">Instagram ↗</a>
+              <a href="https://ra.co/promoters/152545" target="_blank" rel="noopener">Resident Advisor ↗</a>
+            </div>
+            <div class="row">
+              <span>Response time</span>
+              <p>Within 2–3 working days</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer__top">
+        <div class="footer__brand">
+          <div class="brand">R2G<span class="dot">.</span></div>
+          <p>Event curation and artist management studio. Building the underground, one night at a time. London.</p>
+          <form class="newsletter" data-mock>
+            <input type="email" placeholder="Email for the mailing list" aria-label="Email" required />
+            <button class="btn btn--solid" type="submit">Join</button>
+          </form>
+          <div class="form-success">✓ You're on the list.</div>
+        </div>
+        <div class="footer__col">
+          <h5>Explore</h5>
+          <a href="index.html">Home</a>
+          <a href="events.html">Events</a>
+          <a href="artists.html">Roster</a>
+          <a href="gallery.html">Gallery</a>
+        </div>
+        <div class="footer__col">
+          <h5>Studio</h5>
+          <a href="about.html">About</a>
+          <a href="contact.html">Contact</a>
+          <a href="contact.html">Bookings</a>
+          <a href="contact.html">Submit a demo</a>
+        </div>
+        <div class="footer__col">
+          <h5>Connect</h5>
+          <a href="https://www.instagram.com/r2g.services/" target="_blank" rel="noopener">Instagram (@r2g.services) ↗</a>
+          <a href="https://ra.co/promoters/152545" target="_blank" rel="noopener">Resident Advisor ↗</a>
+          <a href="mailto:bookings@r2gservices.com">bookings@r2gservices.com</a>
+          <a href="mailto:info@r2gservices.com">info@r2gservices.com</a>
+        </div>
+      </div>
+      <div class="footer__bottom">
+        <span>© 2026 R2G SERVICES LTD. ALL RIGHTS RESERVED.</span>
+        <span>India &amp; Beyond · Mumbai · Bangalore · Hyderabad · Goa · London</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    async function submitContactForm(e) {
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const type = document.getElementById('type').value;
+      const message = document.getElementById('message').value.trim();
+      const payload = {
+        id: 'inq-' + Date.now(),
+        senderName: name,
+        email,
+        phone: '',
+        inquiryType: type,
+        status: 'NEW',
+        isRead: false,
+        message,
+        budgetRange: 'Web Inquiry',
+        targetDate: null,
+        createdAt: new Date().toISOString()
+      };
+      try {
+        const raw = localStorage.getItem('r2g_admin_cache');
+        if (raw) {
+          const cached = JSON.parse(raw);
+          cached.inquiries = [payload, ...(cached.inquiries || [])];
+          localStorage.setItem('r2g_admin_cache', JSON.stringify(cached));
+        }
+      } catch (_) {}
+      try {
+        await fetch('/api/inquiries', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+      } catch (_) {}
+      document.getElementById('contactSuccess').style.display = 'block';
+      document.getElementById('contactForm').reset();
+    }
+  </script>
+  <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,5 +1,6 @@
 # Dependencies & Environments
 node_modules/
+r2g-services/dist/
 assets/venv/
 assets/venv-yt/
 scraper/

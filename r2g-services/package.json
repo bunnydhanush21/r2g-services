@@ -1,0 +1,17 @@
+{
+  "name": "r2g-services",
+  "version": "2.6.0",
+  "description": "R2G Services Ltd (Rave to Grave) — Event curation, artist roster, 3D WebGL showcase, and Admin Suite",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "verify": "node scripts/verify.mjs",
+    "start": "NODE_ENV=production node backend/server.js",
+    "dev": "NODE_ENV=development node backend/server.js --dev",
+    "prod": "npm run build && npm run verify && npm start"
+  }
+}
