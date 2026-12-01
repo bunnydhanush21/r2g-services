@@ -91,15 +91,7 @@
         }
 
         .hero-cta {
-            margin-top: 0.75rem;
-        }
-
-        .hero .scroll-hint {
-            position: relative;
-            bottom: auto;
-            left: auto;
-            transform: none;
-            margin-top: 1.5rem;
+            margin-top: 0.65rem;
         }
 
         .hero-brand {
@@ -111,9 +103,23 @@
         }
 
         .hero-tagline {
-            font-size: clamp(0.95rem, 2vw, 1.25rem);
+            font-size: clamp(0.9rem, 1.6vw, 1.15rem);
+            max-width: none;
             color: var(--white);
-            margin-bottom: 0.5rem;
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+        }
+
+        .hero-cta {
+            margin-top: 0.65rem;
+        }
+
+        .hero .scroll-hint {
+            position: relative;
+            bottom: auto;
+            left: auto;
+            transform: none;
+            margin-top: 0.85rem;
         }
 
         /* ── 7 Core Services Grid ── */
@@ -565,11 +571,11 @@
                 <p class="mono" style="color: var(--grey-light); letter-spacing: 0.25em; font-size: 11px;">GLOBAL EVENT CURATION — INDIA &amp; BEYOND</p>
             </div>
             <!-- Open space for the 3D rotating metallic logo -->
-            <div class="hero-logo-space" style="flex: 1; min-height: clamp(280px, 46vh, 460px); pointer-events: none;"></div>
+            <div class="hero-logo-space" style="flex: 1; min-height: clamp(260px, 44vh, 430px); pointer-events: none;"></div>
             <div class="hero-footer-cta">
-                <p class="hero-tagline" style="margin-top: 0;">Visuals and Sound, Curated for the Dancefloor</p>
-                <div style="margin-top: 1rem;">
-                    <a href="#events" class="hero-cta" style="margin-top: 0.5rem;">
+                <p class="hero-tagline">Visuals and Sound, Curated for the Dancefloor</p>
+                <div style="margin-top: 0.75rem;">
+                    <a href="#events" class="hero-cta" style="margin-top: 0;">
                         Explore Events
                         <svg class="arrow-icon" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
                     </a>
@@ -1041,7 +1047,8 @@
         // 1. Scene & Camera Setup
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 100);
-        camera.position.z = window.innerWidth < 900 ? 11.8 : 10.6;
+        camera.position.z = window.innerWidth < 900 ? 13.0 : 12.2;
+        camera.position.y = -0.18;
 
         // 2. High-Performance WebGL Renderer
         const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
@@ -1355,7 +1362,7 @@
 
         window.addEventListener('resize', () => {
             camera.aspect = window.innerWidth / window.innerHeight;
-            camera.position.z = window.innerWidth < 900 ? 11.8 : 10.6;
+            camera.position.z = window.innerWidth < 900 ? 13.0 : 12.2;
             camera.updateProjectionMatrix();
             renderer.setSize(window.innerWidth, window.innerHeight);
             renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
