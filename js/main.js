@@ -84,22 +84,33 @@ document.addEventListener('DOMContentLoaded', () => {
         const reveals = document.querySelectorAll('.reveal');
         if (!reveals.length) return;
 
+        const revealVisibleOrPassed = () => {
+            const triggerBottom = window.innerHeight * 0.96;
+            reveals.forEach(el => {
+                if (el.classList.contains('visible')) return;
+                const rect = el.getBoundingClientRect();
+                if (rect.top <= triggerBottom) {
+                    el.classList.add('visible');
+                }
+            });
+        };
+
         const observer = new IntersectionObserver((entries) => {
-            entries.forEach((entry, index) => {
+            entries.forEach((entry) => {
                 if (entry.isIntersecting) {
-                    // Stagger the animations slightly
-                    setTimeout(() => {
-                        entry.target.classList.add('visible');
-                    }, index * 80);
+                    entry.target.classList.add('visible');
                     observer.unobserve(entry.target);
                 }
             });
         }, {
-            threshold: 0.1,
-            rootMargin: '0px 0px -60px 0px'
+            threshold: 0.05,
+            rootMargin: '0px 0px -20px 0px'
         });
 
         reveals.forEach(el => observer.observe(el));
+        revealVisibleOrPassed();
+        window.addEventListener('scroll', revealVisibleOrPassed, { passive: true });
+        window.addEventListener('hashchange', () => setTimeout(revealVisibleOrPassed, 60));
     }
 
     // ── Active nav link highlighting ──

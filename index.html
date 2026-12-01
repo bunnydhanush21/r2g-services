@@ -48,8 +48,9 @@
         .hero {
             position: relative;
             background: transparent !important;
-            min-height: 95vh;
-            padding: 5.5rem 0 4.5rem;
+            height: auto;
+            min-height: 100vh;
+            padding: 6.25rem 0 4.75rem;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -70,7 +71,29 @@
             z-index: 10;
             text-align: center;
             max-width: 900px;
+            width: 100%;
             padding: 0 1.5rem;
+        }
+
+        .hero-framed {
+            min-height: calc(100vh - 11.5rem);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .hero-header-badge,
+        .hero-footer-cta {
+            background: rgba(6, 6, 8, 0.55);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            padding: 0.75rem 1.5rem;
+            border-radius: 4px;
+        }
+
+        .hero-cta {
+            margin-top: 1.25rem;
         }
 
         .hero-brand {
@@ -168,6 +191,12 @@
             backdrop-filter: none !important;
             -webkit-backdrop-filter: none !important;
             border-top: 1px solid var(--grey-border);
+        }
+
+        section .heading-xl,
+        section .section-label,
+        section .text-body {
+            text-shadow: 0 2px 18px rgba(0, 0, 0, 0.92);
         }
 
         /* ── Roster & Calendar Specifics ── */
@@ -440,6 +469,12 @@
             grid-template-columns: 1fr 1fr;
             gap: 4rem;
             align-items: start;
+            background: rgba(10, 10, 14, 0.76);
+            border: 1px solid var(--grey-border);
+            border-radius: 4px;
+            padding: clamp(2rem, 4vw, 3.25rem);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
         }
 
         /* Responsive adjustments */
@@ -524,11 +559,11 @@
                 <p class="mono" style="color: var(--grey-light); letter-spacing: 0.25em; font-size: 11px;">GLOBAL EVENT CURATION — INDIA &amp; BEYOND</p>
             </div>
             <!-- Open space for the 3D rotating metallic logo -->
-            <div class="hero-logo-space" style="height: clamp(260px, 35vh, 420px); pointer-events: none;"></div>
+            <div class="hero-logo-space" style="height: clamp(290px, 46vh, 460px); pointer-events: none;"></div>
             <div class="hero-footer-cta">
-                <p class="hero-tagline">Visuals and Sound, Curated for the Dancefloor</p>
-                <div style="margin-top: 1.5rem;">
-                    <a href="#events" class="hero-cta">
+                <p class="hero-tagline" style="margin-top: 0;">Visuals and Sound, Curated for the Dancefloor</p>
+                <div style="margin-top: 1rem;">
+                    <a href="#events" class="hero-cta" style="margin-top: 0.5rem;">
                         Explore Events
                         <svg class="arrow-icon" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
                     </a>
@@ -1000,13 +1035,12 @@
         // 1. Scene & Camera Setup
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 100);
-        camera.position.z = window.innerWidth < 768 ? 9.8 : 8.2;
+        camera.position.z = window.innerWidth < 900 ? 9.6 : 8.4;
 
         // 2. High-Performance WebGL Renderer
         const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
         renderer.setSize(window.innerWidth, window.innerHeight);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        renderer.outputEncoding = THREE.sRGBEncoding;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.35;
 
@@ -1220,7 +1254,7 @@
                     }
                 });
 
-                // Seamlessly swap procedural placeholder with high-resolution Meshy asset & release temporary GPU buffers
+                // Seamlessly swap procedural placeholder with high-resolution Meshy asset & dispose temp buffers
                 emblemGroup.remove(proceduralPlaceholder);
                 triquetraGeom.dispose();
                 ringGeom.dispose();
@@ -1315,7 +1349,7 @@
 
         window.addEventListener('resize', () => {
             camera.aspect = window.innerWidth / window.innerHeight;
-            camera.position.z = window.innerWidth < 768 ? 9.8 : 8.2;
+            camera.position.z = window.innerWidth < 900 ? 9.6 : 8.4;
             camera.updateProjectionMatrix();
             renderer.setSize(window.innerWidth, window.innerHeight);
             renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -1345,7 +1379,6 @@
             createdAt: new Date().toISOString()
         };
 
-        // 1. Persist locally for Admin Suite static sync
         try {
             const raw = localStorage.getItem('r2g_admin_cache');
             if (raw) {
@@ -1355,7 +1388,6 @@
             }
         } catch (_) {}
 
-        // 2. Push to live Node backend if active
         try {
             await fetch('/api/inquiries', {
                 method: 'POST',
