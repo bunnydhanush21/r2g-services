@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>R2G Admin Panel | Rave to Grave Management Suite</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2308080a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23d4af37' font-family='monospace' font-weight='700' font-size='22'%3ER2G%3C/text%3E%3C/svg%3E">
   
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -644,12 +645,34 @@
     }
     @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
 
+    /* ── Mobile Drawer Toggle ── */
+    .mobile-sidebar-btn {
+      display: none;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-dark);
+      color: #fff;
+      padding: 0.45rem 0.6rem;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 95;
+    }
+    .sidebar-backdrop.open { display: block; }
+
     /* ── Responsive ── */
     @media (max-width: 900px) {
       #sidebar { transform: translateX(-100%); }
       #sidebar.open { transform: translateX(0); }
       #main-content { margin-left: 0; width: 100%; }
+      .mobile-sidebar-btn { display: inline-flex; align-items: center; justify-content: center; }
       .form-row { grid-template-columns: 1fr; }
+      #top-bar { padding: 0 1rem; }
+      .workspace { padding: 1.25rem; }
     }
   </style>
 </head>
@@ -714,16 +737,22 @@
     </div>
   </aside>
 
+  <!-- ═══ SIDEBAR BACKDROP (MOBILE) ═══ -->
+  <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="toggleMobileSidebar(false)"></div>
+
   <!-- ═══ MAIN APPLICATION VIEWPORT ═══ -->
   <main id="main-content">
     
     <!-- Top Action Status Bar -->
     <header id="top-bar">
       <div class="top-left">
+        <button class="mobile-sidebar-btn" aria-label="Toggle Menu" onclick="toggleMobileSidebar()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
         <span class="page-title" id="current-section-title">DASHBOARD OVERVIEW</span>
         <div class="status-pulse">
           <span class="pulse-dot"></span>
-          <span>SYSTEM LIVE &bull; 8000</span>
+          <span id="engine-status-text">CHECKING ENGINE...</span>
         </div>
       </div>
       <div class="top-right">
@@ -840,7 +869,10 @@
             <h2>Artist Roster &amp; Profiles</h2>
             <p>Manage represented talent, set tour ranking priorities, and configure social audio channels.</p>
           </div>
-          <button class="btn btn-gold" onclick="openArtistModal()">+ Add Artist</button>
+          <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+            <input type="search" id="artist-search" class="form-input" placeholder="Search artist, genre, city..." oninput="renderArtists()" style="padding: 0.55rem 0.9rem; min-width: 220px;">
+            <button class="btn btn-gold" onclick="openArtistModal()">+ Add Artist</button>
+          </div>
         </div>
 
         <div class="table-container">
@@ -971,12 +1003,13 @@
           <!-- Flyer Asset Spec & Validator -->
           <div class="form-group">
             <label class="form-label">Instagram-Ready Flyer Asset URL</label>
-            <input type="text" id="event-flyer-url" class="form-input" placeholder="e.g. assets/ig_4.jpg" onchange="validateFlyerImage(this.value)">
+            <input type="text" id="event-flyer-url" class="form-input" placeholder="e.g. assets/ig_4.jpg" oninput="validateFlyerImage(this.value)" onchange="validateFlyerImage(this.value)">
             <div class="flyer-spec-tags">
               <span class="spec-tag">4:5 Vertical (1080&times;1350)</span>
               <span class="spec-tag">1:1 Square (1080&times;1080)</span>
             </div>
             <div id="flyer-validation-msg" class="validation-feedback"></div>
+            <img id="flyer-live-preview" src="" alt="Flyer Preview" style="display: none; margin-top: 0.75rem; max-height: 160px; max-width: 140px; object-fit: cover; border-radius: 3px; border: 1px solid var(--border-dark);">
           </div>
 
           <div class="form-row">
@@ -1183,6 +1216,15 @@
       selectedInquiry: null
     };
 
+    // Mobile Sidebar Drawer Toggle
+    function toggleMobileSidebar(force) {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      const open = typeof force === 'boolean' ? force : !sb.classList.contains('open');
+      sb.classList.toggle('open', open);
+      bd.classList.toggle('open', open);
+    }
+
     // Navigation Switcher
     document.querySelectorAll('.nav-item').forEach(item => {
       item.addEventListener('click', () => {
@@ -1193,6 +1235,7 @@
         const section = document.getElementById('sec-' + target);
         if (section) section.classList.add('active');
         document.getElementById('current-section-title').textContent = target.toUpperCase() + ' MANAGER';
+        if (window.innerWidth <= 900) toggleMobileSidebar(false);
       });
     });
 
@@ -1231,6 +1274,7 @@
 
     // Initial Load & API Hydration (with static GitHub Pages fallback to ../backend/data.json + localStorage)
     async function loadData() {
+      const engineLabel = document.getElementById('engine-status-text');
       try {
         const responses = await Promise.all([
           fetch('/api/events'),
@@ -1244,10 +1288,12 @@
         state.artists = resArt;
         state.gallery = resGal;
         state.inquiries = resInq;
+        if (engineLabel) engineLabel.textContent = 'SYSTEM LIVE · API';
       } catch (e) {
+        if (engineLabel) engineLabel.textContent = 'STATIC EDGE · SYNC';
         const cached = localStorage.getItem('r2g_admin_cache');
         if (cached) {
-          state = JSON.parse(cached);
+          state = { ...state, ...JSON.parse(cached) };
         } else {
           try {
             const seedRes = await fetch('../backend/data.json');
@@ -1400,6 +1446,8 @@
       document.getElementById('event-form').reset();
       document.getElementById('event-id').value = '';
       document.getElementById('event-modal-title').textContent = 'New Event Curation';
+      document.getElementById('flyer-validation-msg').style.display = 'none';
+      document.getElementById('flyer-live-preview').style.display = 'none';
       openModal('event-modal');
     }
 
@@ -1419,6 +1467,7 @@
       document.getElementById('event-capacity').value = ev.capacity || 500;
       document.getElementById('event-brief').value = ev.conceptBrief || '';
       document.getElementById('event-modal-title').textContent = 'Edit Event: ' + ev.title;
+      validateFlyerImage(ev.flyerUrl);
       openModal('event-modal');
     }
 
@@ -1466,9 +1515,19 @@
 
     function validateFlyerImage(url) {
       const msg = document.getElementById('flyer-validation-msg');
-      if (!url) { msg.style.display = 'none'; return; }
+      const preview = document.getElementById('flyer-live-preview');
+      if (!url) {
+        msg.style.display = 'none';
+        if (preview) preview.style.display = 'none';
+        return;
+      }
+      const resolved = resolveAssetUrl(url);
       const img = new Image();
       img.onload = function() {
+        if (preview) {
+          preview.src = resolved;
+          preview.style.display = 'block';
+        }
         const ratio = (this.width / this.height).toFixed(2);
         if (ratio === '0.80' || Math.abs(ratio - 0.8) < 0.05) {
           msg.className = 'validation-feedback valid';
@@ -1482,17 +1541,32 @@
         }
       };
       img.onerror = function() {
+        if (preview) preview.style.display = 'none';
         msg.className = 'validation-feedback invalid';
         msg.textContent = '⚠ Could not load image preview from specified URL';
       };
-      img.src = resolveAssetUrl(url);
+      img.src = resolved;
     }
 
-    // ── 3. Artists Render ──
+    // ── 3. Artists Render (with Search & Edit) ──
     function renderArtists() {
       const tbody = document.getElementById('artists-table-body');
+      const searchEl = document.getElementById('artist-search');
+      const q = searchEl ? searchEl.value.trim().toLowerCase() : '';
       tbody.innerHTML = '';
-      state.artists.forEach(art => {
+
+      const filtered = state.artists.filter(art => {
+        if (!q) return true;
+        return [art.stageName, art.primaryGenre, art.originCity, art.originCountry]
+          .some(v => (v || '').toLowerCase().includes(q));
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-dim); padding: 2.5rem;">No artists match your search.</td></tr>`;
+        return;
+      }
+
+      filtered.forEach(art => {
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td><img src="${resolveAssetUrl(art.pressShotUrl, 'assets/artist1.jpg')}" style="width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-dark);"></td>
@@ -1511,7 +1585,10 @@
           <td><span class="status-badge status-confirmed">REPRESENTED</span></td>
           <td>
             <div style="display: flex; gap: 0.4rem;">
-              <button class="btn btn-ghost" style="padding: 4px 8px;" onclick="deleteArtist('${art.id}')" title="Delete">
+              <button class="btn btn-ghost" style="padding: 4px 8px;" onclick="editArtist('${art.id}')" title="Edit">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              </button>
+              <button class="btn btn-ghost" style="padding: 4px 8px; color: var(--accent-red);" onclick="deleteArtist('${art.id}')" title="Delete">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
               </button>
             </div>
@@ -1523,11 +1600,30 @@
 
     function openArtistModal() {
       document.getElementById('artist-form').reset();
+      document.getElementById('artist-id').value = '';
+      document.getElementById('artist-modal-title').textContent = 'Add Roster Talent';
+      openModal('artist-modal');
+    }
+
+    function editArtist(id) {
+      const art = state.artists.find(a => a.id === id);
+      if (!art) return;
+      document.getElementById('artist-id').value = art.id;
+      document.getElementById('artist-name').value = art.stageName || '';
+      document.getElementById('artist-genre').value = art.primaryGenre || '';
+      document.getElementById('artist-city').value = art.originCity || '';
+      document.getElementById('artist-country').value = art.originCountry || '';
+      document.getElementById('artist-photo').value = art.pressShotUrl || '';
+      document.getElementById('artist-ig').value = art.instagramHandle || '';
+      document.getElementById('artist-sc').value = art.soundcloudUrl || '';
+      document.getElementById('artist-bio').value = art.bio || '';
+      document.getElementById('artist-modal-title').textContent = 'Edit Artist: ' + art.stageName;
       openModal('artist-modal');
     }
 
     async function saveArtistForm(e) {
       e.preventDefault();
+      const id = document.getElementById('artist-id').value;
       const payload = {
         stageName: document.getElementById('artist-name').value,
         primaryGenre: document.getElementById('artist-genre').value,
@@ -1538,12 +1634,19 @@
         soundcloudUrl: document.getElementById('artist-sc').value,
         bio: document.getElementById('artist-bio').value
       };
-      payload.id = 'art-' + Date.now();
-      state.artists.push(payload);
-      await apiFetch('/api/artists', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      if (id) {
+        const idx = state.artists.findIndex(a => a.id === id);
+        if (idx !== -1) state.artists[idx] = { ...state.artists[idx], ...payload };
+        await apiFetch('/api/artists/' + id, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        showToast('Artist profile updated');
+      } else {
+        payload.id = 'art-' + Date.now();
+        state.artists.push(payload);
+        await apiFetch('/api/artists', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        showToast('Artist profile published to roster');
+      }
       closeModal('artist-modal');
       syncState();
-      showToast('Artist profile published to roster');
     }
 
     async function deleteArtist(id) {

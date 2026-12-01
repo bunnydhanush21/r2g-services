@@ -16,6 +16,7 @@
     <meta name="geo.region" content="IN">
     <meta name="geo.placename" content="Mumbai, Bangalore, Hyderabad, Goa, London">
     <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2308080a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23d4af37' font-family='monospace' font-weight='700' font-size='22'%3ER2G%3C/text%3E%3C/svg%3E">
     
     <link rel="stylesheet" href="css/style.css">
     
@@ -24,6 +25,10 @@
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 
     <style>
+        :root {
+            --gold: #d4af37;
+        }
+
         /* ── Active Theory 3D Metallic Rotating Emblem Canvas ── */
         #webgl-canvas {
             position: fixed;
@@ -44,6 +49,7 @@
             position: relative;
             background: transparent !important;
             min-height: 95vh;
+            padding: 5.5rem 0 4.5rem;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -394,11 +400,55 @@
             line-height: 1;
         }
 
+        .lightbox-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(17, 17, 22, 0.75);
+            border: 1px solid var(--grey-border);
+            color: #fff;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            z-index: 2;
+        }
+
+        .lightbox-nav:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        .lightbox-prev { left: 1.25rem; }
+        .lightbox-next { right: 1.25rem; }
+
+        .lightbox-counter {
+            margin-top: 0.45rem;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            letter-spacing: 0.2em;
+            color: var(--grey-mid);
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: start;
+        }
+
         /* Responsive adjustments */
         @media (max-width: 850px) {
             .request-grid { grid-template-columns: 1fr; }
+            .about-grid { grid-template-columns: 1fr; gap: 2rem; }
             .calendar-table { display: block; overflow-x: auto; }
             .tour-calendar-wrap { padding: 1.5rem; }
+            .lightbox-nav { width: 38px; height: 38px; font-size: 1.25rem; }
         }
     </style>
 </head>
@@ -812,7 +862,7 @@
     <!-- ═══ 6. ABOUT (Brief About Company) ═══ -->
     <section id="about">
         <div class="container section-pad">
-            <div class="reveal" style="display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start;">
+            <div class="reveal about-grid">
                 <div>
                     <p class="mono section-label"><span class="slash">//</span> Identity</p>
                     <h2 class="heading-xl">About Rave to Grave</h2>
@@ -930,10 +980,13 @@
     <!-- Interactive Lightbox Modal -->
     <div id="lightbox" class="lightbox-modal" role="dialog" aria-modal="true" aria-label="Image Preview" onclick="closeLightbox()">
         <button class="lightbox-close" aria-label="Close Lightbox" onclick="closeLightbox()">&times;</button>
+        <button class="lightbox-nav lightbox-prev" aria-label="Previous Image" onclick="event.stopPropagation(); stepLightbox(-1)">&#8249;</button>
         <div class="lightbox-content" onclick="event.stopPropagation()">
             <img id="lightbox-img" class="lightbox-img" src="" alt="Selected Showcase Image">
             <div id="lightbox-caption" class="lightbox-caption"></div>
+            <div id="lightbox-counter" class="lightbox-counter"></div>
         </div>
+        <button class="lightbox-nav lightbox-next" aria-label="Next Image" onclick="event.stopPropagation(); stepLightbox(1)">&#8250;</button>
     </div>
 
     <!-- ══════════════════════════════════════════════════════════════════ -->
@@ -947,12 +1000,13 @@
         // 1. Scene & Camera Setup
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 100);
-        camera.position.z = 8.2;
+        camera.position.z = window.innerWidth < 768 ? 9.8 : 8.2;
 
         // 2. High-Performance WebGL Renderer
         const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
         renderer.setSize(window.innerWidth, window.innerHeight);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.outputEncoding = THREE.sRGBEncoding;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.35;
 
@@ -1166,8 +1220,13 @@
                     }
                 });
 
-                // Seamlessly swap procedural placeholder with high-resolution Meshy asset
+                // Seamlessly swap procedural placeholder with high-resolution Meshy asset & release temporary GPU buffers
                 emblemGroup.remove(proceduralPlaceholder);
+                triquetraGeom.dispose();
+                ringGeom.dispose();
+                textRingGeo.dispose();
+                chromeMaterial.dispose();
+                textRingMat.dispose();
                 emblemGroup.add(model);
             }, undefined, (err) => {
                 console.warn('Meshy GLB loading fallback active:', err);
@@ -1204,6 +1263,14 @@
             const y = -(e.clientY / window.innerHeight) * 2 + 1;
             targetRotY = x * 0.42;
             targetRotX = -y * 0.32;
+        }, { passive: true });
+
+        window.addEventListener('touchmove', (e) => {
+            if (!e.touches || !e.touches[0]) return;
+            const x = (e.touches[0].clientX / window.innerWidth) * 2 - 1;
+            const y = -(e.touches[0].clientY / window.innerHeight) * 2 + 1;
+            targetRotY = x * 0.38;
+            targetRotX = -y * 0.28;
         }, { passive: true });
 
         function updateCanvasOpacity() {
@@ -1248,20 +1315,54 @@
 
         window.addEventListener('resize', () => {
             camera.aspect = window.innerWidth / window.innerHeight;
+            camera.position.z = window.innerWidth < 768 ? 9.8 : 8.2;
             camera.updateProjectionMatrix();
             renderer.setSize(window.innerWidth, window.innerHeight);
             renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         }, { passive: true });
     })();
 
-    // Interactive Artist & Club Request Handler
-    function handleArtistRequest(e) {
+    // Interactive Artist & Club Request Handler (Syncs to Admin Backend + localStorage + Mailto)
+    async function handleArtistRequest(e) {
         e.preventDefault();
-        const artist = document.getElementById('reqArtist').value;
+        const artist = document.getElementById('reqArtist').value.trim();
         const city = document.getElementById('reqCity').value;
-        const genre = document.getElementById('reqGenre').value;
-        const email = document.getElementById('reqEmail').value;
+        const genre = document.getElementById('reqGenre').value.trim();
+        const email = document.getElementById('reqEmail').value.trim();
         const feedback = document.getElementById('reqFeedback');
+
+        const inquiryPayload = {
+            id: 'inq-' + Date.now(),
+            senderName: artist ? `Request: ${artist}` : 'Crowd Request',
+            email: email,
+            phone: '',
+            inquiryType: 'ARTIST_BOOKING',
+            status: 'NEW',
+            isRead: false,
+            message: `Artist/DJ Requested: ${artist}\nTarget City/Club: ${city}\nExperience Vibe: ${genre || 'Unspecified'}`,
+            budgetRange: 'Crowd Request',
+            targetDate: null,
+            createdAt: new Date().toISOString()
+        };
+
+        // 1. Persist locally for Admin Suite static sync
+        try {
+            const raw = localStorage.getItem('r2g_admin_cache');
+            if (raw) {
+                const cached = JSON.parse(raw);
+                cached.inquiries = [inquiryPayload, ...(cached.inquiries || [])];
+                localStorage.setItem('r2g_admin_cache', JSON.stringify(cached));
+            }
+        } catch (_) {}
+
+        // 2. Push to live Node backend if active
+        try {
+            await fetch('/api/inquiries', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(inquiryPayload)
+            });
+        } catch (_) {}
 
         feedback.style.display = 'inline';
         
@@ -1274,15 +1375,47 @@
         }, 600);
     }
 
-    // Lightbox modal logic
+    // Lightbox modal logic with gallery array navigation
+    let galleryList = [];
+    let currentLightboxIndex = 0;
+
+    function collectGalleryItems() {
+        galleryList = Array.from(document.querySelectorAll('.gallery-item')).map((el) => {
+            const img = el.querySelector('img');
+            const onclickAttr = el.getAttribute('onclick') || '';
+            const capMatch = onclickAttr.match(/openLightbox\([^,]+,\s*'([^']*)'\)/);
+            return {
+                src: img ? img.getAttribute('src') : '',
+                caption: capMatch ? capMatch[1] : (img ? img.getAttribute('alt') : '')
+            };
+        });
+    }
+
+    function renderLightboxFrame() {
+        const item = galleryList[currentLightboxIndex];
+        if (!item) return;
+        document.getElementById('lightbox-img').src = item.src;
+        document.getElementById('lightbox-caption').textContent = item.caption;
+        document.getElementById('lightbox-counter').textContent = `${String(currentLightboxIndex + 1).padStart(2, '0')} / ${String(galleryList.length).padStart(2, '0')}`;
+    }
+
     function openLightbox(imageUrl, caption) {
-        const modal = document.getElementById('lightbox');
-        const img = document.getElementById('lightbox-img');
-        const cap = document.getElementById('lightbox-caption');
-        img.src = imageUrl;
-        cap.textContent = caption;
-        modal.classList.add('active');
+        if (!galleryList.length) collectGalleryItems();
+        const foundIdx = galleryList.findIndex(item => item.src === imageUrl);
+        currentLightboxIndex = foundIdx !== -1 ? foundIdx : 0;
+        if (foundIdx === -1) {
+            galleryList = [{ src: imageUrl, caption }];
+            currentLightboxIndex = 0;
+        }
+        renderLightboxFrame();
+        document.getElementById('lightbox').classList.add('active');
         document.body.style.overflow = 'hidden';
+    }
+
+    function stepLightbox(delta) {
+        if (!galleryList.length) return;
+        currentLightboxIndex = (currentLightboxIndex + delta + galleryList.length) % galleryList.length;
+        renderLightboxFrame();
     }
 
     function closeLightbox() {
@@ -1292,7 +1425,11 @@
     }
 
     document.addEventListener('keydown', (e) => {
+        const modal = document.getElementById('lightbox');
+        if (!modal.classList.contains('active')) return;
         if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowRight') stepLightbox(1);
+        if (e.key === 'ArrowLeft') stepLightbox(-1);
     });
     </script>
 

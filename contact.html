@@ -54,7 +54,7 @@
       <div class="contact-grid">
         <!-- FORM -->
         <div class="reveal">
-          <form data-mock novalidate>
+          <form id="contactForm" onsubmit="submitContactForm(event)">
             <div class="field">
               <label for="name">Name</label>
               <input id="name" name="name" type="text" placeholder="Your name" required />
@@ -66,11 +66,11 @@
             <div class="field">
               <label for="type">Enquiry type</label>
               <select id="type" name="type">
-                <option>Artist booking</option>
-                <option>Artist management</option>
-                <option>Event curation</option>
-                <option>Production / talent buying</option>
-                <option>Press / other</option>
+                <option value="ARTIST_BOOKING">Artist booking</option>
+                <option value="TOUR_MANAGEMENT">Tour management</option>
+                <option value="EVENT_PRODUCTION">Event curation &amp; production</option>
+                <option value="VENUE_PARTNERSHIP">Venue partnership</option>
+                <option value="GENERAL">Press / general</option>
               </select>
             </div>
             <div class="field">
@@ -78,8 +78,8 @@
               <textarea id="message" name="message" placeholder="Dates, venue, budget, links — whatever helps." required></textarea>
             </div>
             <button type="submit" class="btn btn--accent">Send enquiry <span class="arrow">↗</span></button>
-            <p class="form-note">Prototype form — submissions aren't sent anywhere yet. Wire it to email or a form service to go live.</p>
-            <div class="form-success">✓ Thanks — we'll be in touch shortly.</div>
+            <p class="form-note">Direct routing to R2G Bookings Desk &amp; Admin Leads Inbox.</p>
+            <div class="form-success" id="contactSuccess" style="display:none; color:#4ade80; margin-top:1rem; font-family: var(--font-mono); font-size: 0.85rem;">✓ Enquiry logged — we'll be in touch shortly.</div>
           </form>
         </div>
 
@@ -88,15 +88,15 @@
           <div class="contact-card">
             <div class="row">
               <span>General &amp; bookings</span>
-              <a href="mailto:hello@r2g.services">hello@r2g.services</a>
+              <a href="mailto:bookings@r2gservices.com">bookings@r2gservices.com</a>
             </div>
             <div class="row">
-              <span>Artist management</span>
-              <a href="mailto:management@r2g.services">management@r2g.services</a>
+              <span>Press &amp; partnerships</span>
+              <a href="mailto:info@r2gservices.com">info@r2gservices.com</a>
             </div>
             <div class="row">
-              <span>Based in</span>
-              <p>London, UK</p>
+              <span>Operating regions</span>
+              <p>Mumbai · Bangalore · Hyderabad · Goa · London</p>
             </div>
             <div class="row">
               <span>Follow</span>
@@ -154,6 +154,45 @@
     </div>
   </footer>
 
+  <script>
+    async function submitContactForm(e) {
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const type = document.getElementById('type').value;
+      const message = document.getElementById('message').value.trim();
+      const payload = {
+        id: 'inq-' + Date.now(),
+        senderName: name,
+        email,
+        phone: '',
+        inquiryType: type,
+        status: 'NEW',
+        isRead: false,
+        message,
+        budgetRange: 'Web Inquiry',
+        targetDate: null,
+        createdAt: new Date().toISOString()
+      };
+      try {
+        const raw = localStorage.getItem('r2g_admin_cache');
+        if (raw) {
+          const cached = JSON.parse(raw);
+          cached.inquiries = [payload, ...(cached.inquiries || [])];
+          localStorage.setItem('r2g_admin_cache', JSON.stringify(cached));
+        }
+      } catch (_) {}
+      try {
+        await fetch('/api/inquiries', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+      } catch (_) {}
+      document.getElementById('contactSuccess').style.display = 'block';
+      document.getElementById('contactForm').reset();
+    }
+  </script>
   <script src="js/main.js"></script>
 </body>
 </html>
