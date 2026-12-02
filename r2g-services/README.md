@@ -1,57 +1,203 @@
-# R2G Services Ltd — Production Web Platform & Admin Suite
+# R2G Services Ltd (Rave to Grave) — Complete Platform & How-To Manual
 
-Complete, self-contained project folder for **R2G Services Ltd (Rave to Grave)** — featuring the Three.js Active Theory 3D metallic rotating emblem (`assets/r2g-logo.glb`), tour & events calendar, artist roster, 12-frame gallery lightbox, lead capture forms, unified REST backend (`backend/server.js`), Prisma/PostgreSQL database models, and the full **Admin Suite** (`/admin`).
+A complete operational manual for running, editing, administering, building, and deploying the **R2G Services Ltd** website, 3D WebGL showcase, REST backend, and Admin Suite.
 
-## Project Structure
+---
 
-```text
-r2g-services/
-├── package.json              Build, verification, and server scripts
-├── .env.example              Environment template (PORT, NODE_ENV, DATABASE_URL)
-├── public/                   Clean source files (HTML, CSS, JS, Admin, Assets)
-│   ├── index.html            Main platform with 3D WebGL emblem
-│   ├── events.html           Events page
-│   ├── artists.html          Artist roster page
-│   ├── gallery.html          Gallery page
-│   ├── about.html            Company overview
-│   ├── contact.html          Contact & lead submission page
-│   ├── admin/index.html      Admin Management Suite
-│   ├── css/style.css         Design system stylesheet
-│   ├── js/main.js            Navigation, reveals, parallax, preloader
-│   └── assets/               Production photography + 3D GLB model
-├── backend/
-│   ├── server.js             Production HTTP + Gzip + Range + REST API server
-│   ├── data.json             Persistent JSON datastore & static edge seed
-│   ├── schema.sql            PostgreSQL DDL schema with triggers
-│   └── react-components.tsx  React/Next.js Zod schemas & server actions
-├── prisma/
-│   └── schema.prisma         Prisma PostgreSQL schema
-├── scripts/
-│   ├── build.mjs             Production build compiler (outputs to dist/)
-│   ├── verify.mjs            Post-build link, asset & JS syntax verifier
-│   └── decrypt.mjs           Meshy GLB asset extraction utility
-└── dist/                     Final compiled production build
+## 1. Quick Start (Run From Folder or Zip)
+
+### Requirements
+* **Node.js 18+** (tested on Node 20 / 22)
+
+### Option A — Unzip & Run Final Production Build
+```bash
+unzip r2g-services.zip
+cd r2g-services
+npm run prod
+```
+`npm run prod` runs `npm run build` -> `npm run verify` -> starts the production HTTP + Gzip + REST API server on port `8000`.
+
+### Option B — Start Production Server Directly (`dist/` already built)
+```bash
+cd r2g-services
+npm start
+```
+To run on a different port:
+```bash
+PORT=3000 npm start
 ```
 
-## Production Commands
-
+### Option C — Development Mode (Unminified `public/` Source)
 ```bash
-# 1. Build the final production bundle into dist/
-npm run build
-
-# 2. Verify all dist/ links, assets, manifests, and script syntax
-npm run verify
-
-# 3. Start the production server (serves dist/ with Gzip & security headers)
-npm start
-
-# Development mode (serves unminified public/ directly)
+cd r2g-services
 npm run dev
 ```
 
-## Live Endpoints (Port 8000)
+### Local URLs
+* **Public Website**: `http://localhost:8000/`
+* **Admin Suite**: `http://localhost:8000/admin`
+* **API Health Check**: `http://localhost:8000/api/health`
+* **API Stats**: `http://localhost:8000/api/stats`
 
-- **Main Platform**: `http://localhost:8000/`
-- **Admin Suite**: `http://localhost:8000/admin`
-- **API Health**: `http://localhost:8000/api/health`
-- **REST API**: `/api/stats`, `/api/events`, `/api/artists`, `/api/gallery`, `/api/inquiries`, `/api/inquiries/export-csv`
+---
+
+## 2. Folder Map
+
+```text
+r2g-services/
+├── package.json                    # Scripts: build, verify, start, dev, prod
+├── .env.example                    # Environment variables template (PORT, NODE_ENV, DATABASE_URL)
+├── README.md                       # This How-To Manual
+├── public/                         # Source files (edit here before rebuilding dist/)
+│   ├── index.html                  # Main single-page showcase + 3D Three.js emblem
+│   ├── events.html                 # Standalone Events page
+│   ├── artists.html                # Standalone Artist Roster page
+│   ├── gallery.html                # Standalone Gallery page
+│   ├── about.html                  # Standalone About page
+│   ├── contact.html                # Contact page wired to Admin Leads Inbox
+│   ├── admin/index.html            # R2G Admin Panel (Events, Roster, Gallery, Inbox)
+│   ├── css/style.css               # Shared dark design system & responsive breakpoints
+│   ├── js/main.js                  # Preloader, navbar scroll, mobile drawer, reveals
+│   └── assets/                     # Images (hero.jpg, artist1.jpg, ig_1..ig_12.jpg) + r2g-logo.glb
+├── backend/
+│   ├── server.js                   # Node HTTP server + REST API + Gzip + Byte-Range streaming
+│   ├── data.json                   # Persistent JSON datastore (also edge seed for static hosts)
+│   ├── schema.sql                  # PostgreSQL DDL schema + auto-updated_at triggers
+│   └── react-components.tsx        # Reference Next.js/React Zod flyer validator & Server Actions
+├── prisma/
+│   └── schema.prisma               # Prisma ORM schema for PostgreSQL / Supabase
+├── scripts/
+│   ├── build.mjs                   # Compiles public/ -> dist/ + generates 404/sitemap/manifest
+│   ├── verify.mjs                  # Checks dist/ links, assets, JSON, and JS syntax
+│   └── decrypt.mjs                 # Utility used to unpack Meshy .meshy assets into .glb
+└── dist/                           # Final compiled production build (generated by npm run build)
+```
+
+---
+
+## 3. How to Use the Admin Suite (`/admin`)
+
+Open **`http://localhost:8000/admin`** (local) or **`https://bunnydhanush21.github.io/r2g-services/admin/`** (live GitHub Pages).
+
+### Understanding API Mode vs. Static Mode
+Check the status badge in the top bar:
+* **`SYSTEM LIVE · API`** (running via `node backend/server.js`): Every create, edit, inline update, or delete writes directly to `backend/data.json` (and syncs `dist/backend/data.json`).
+* **`STATIC EDGE · SYNC`** (GitHub Pages or static hosting without a Node backend): On first load, the Admin Suite seeds itself from `../backend/data.json` and stores your changes in browser `localStorage` (`r2g_admin_cache`).
+  * *Tip*: To reset your browser's local cache back to the repository seed, run `localStorage.removeItem('r2g_admin_cache')` in DevTools Console and refresh.
+
+### A. Dashboard Overview
+* Displays live counts for **Active Tours & Dates**, **Managed Roster**, **Showcase Assets**, and **Client Inquiries**.
+* Shows the latest 5 incoming leads in the **Priority Dispatch Desk** with a one-click **Open** inspector and **Export Client Leads (CSV)** button.
+
+### B. Upcoming Events & Flyer Manager
+1. Click **Events & Flyers** in the left sidebar (or use the hamburger menu on mobile/tablet).
+2. Filter events with the tabs: **All**, **Confirmed**, **Drafts**, **Sold Out**, **Past**.
+3. **Inline Quick Edits**: Click directly into an event's **Status** dropdown, **Date & Doors**, or **Musical Genre** cell in the table to update it immediately without opening a modal.
+4. **Create / Edit Event Modal**:
+   * Click **+ New Event** (top bar) or **+ Create Event**, or click the pencil icon on an existing row.
+   * Enter `Event Title`, `Status`, `Musical Genre Tag`, `Date & Time`, `Doors Open Time`, `City`, `Venue Designation`, `Ticketing / RSVP Link`, `Venue Capacity`, and `Concept Brief`.
+   * **Instagram Flyer Validator**: Paste an image path (e.g. `assets/ig_4.jpg` or an `https://` CDN image URL) into `Instagram-Ready Flyer Asset URL`. A live preview thumbnail appears along with automatic ratio verification:
+     * `✓ Instagram 4:5 Verified` (`1080×1350`, ratio `0.80`)
+     * `✓ Instagram 1:1 Square Verified` (`1080×1080`, ratio `1.00`)
+     * `⚠ Non-standard ratio` warns if dimensions deviate.
+
+### C. Artist Roster & Profiles
+1. Click **Artist Roster** in the sidebar.
+2. Use the search input (`Search artist, genre, city...`) to filter by stage name, genre, or origin.
+3. Click **+ Add Artist** (or the pencil icon to edit an existing artist) to manage `Stage Name`, `Primary Sound / Genre`, `Origin City`, `Country`, `Press Shot Photo URL`, `Instagram Handle`, `Soundcloud URL`, and `Artist Bio`.
+
+### D. Showcase Gallery
+1. Click **Showcase Gallery** in the sidebar.
+2. Click **+ Upload Media** to add an `Image` or `Video Embed` with an aspect ratio preset (`1:1 Square`, `4:5 Vertical`, `16:9 Widescreen`), `Location`, `Caption`, and **Pin to Homepage Showcase** toggle.
+
+### E. Leads & Inquiries Inbox
+* Leads arrive automatically whenever a user submits **Request an Artist or Club Night** on the homepage (`index.html`) or the form on `contact.html`.
+* Click **Leads & Inbox** to:
+  * Switch lead statuses (`NEW`, `IN PROGRESS`, `BOOKED`, `ARCHIVED`).
+  * Click **Inspect ->** to read the full brief and click **Launch Email Composer** (opens a pre-addressed `mailto:` reply quoting the client's inquiry).
+  * Click **Download CSV Leads** to export `r2g-leads-export.csv` directly in your browser.
+
+---
+
+## 4. How to Edit Website Content & 3D Logo
+
+> **Important:** Always edit files inside `r2g-services/public/`, then run `npm run build && npm run verify` so `r2g-services/dist/` stays updated.
+
+1. **Swap Images or Event Flyers**:
+   * Place new `.jpg` / `.png` / `.webp` files in `public/assets/`.
+   * Reference them cleanly as `assets/your-file.jpg` in `public/index.html`, `public/admin/index.html`, or `backend/data.json`.
+2. **Update Homepage Sections (`public/index.html`)**:
+   * Section order is: `Home (#home)` -> `Events (#events)` -> `Roster (#roster)` -> `7 Core Services (#services)` -> `Gallery (#gallery)` -> `About (#about)` -> `Contact (#contact)`.
+   * Event cards, artist cards, tour calendar table rows, service cards, gallery lightbox frames, and company copy can be edited directly in `public/index.html`.
+3. **Update or Tune the 3D Rotating Emblem**:
+   * The 3D model lives at `public/assets/r2g-logo.glb`. Replacing this file with any `.glb` keeps the Active Theory chrome material rig, mouse/touch parallax, and scroll-velocity rotation.
+   * To adjust the emblem scale or framing, edit `targetScale = 4.25` and `camera.position.z` inside `init3DRotatingLogo()` in `public/index.html`.
+
+---
+
+## 5. Building & Verifying for Production
+
+```bash
+cd r2g-services
+
+# 1. Compile minified HTML/CSS/JS, 404.html, robots.txt, sitemap.xml, and build-manifest.json
+npm run build
+
+# 2. Verify all local references, asset paths, JSON schemas, and JS syntax across dist/
+npm run verify
+```
+
+Expected verification output:
+```text
+[R2G Verify] Passed all checks across 8 HTML pages and 29 dist/ files.
+```
+
+---
+
+## 6. Deploying to Production
+
+### A. GitHub Pages (Automated CI/CD)
+The root repository workflow (`.github/workflows/deploy.yml`) automatically runs `npm run build` and `npm run verify` inside `r2g-services/` whenever commits are pushed to `main`, then publishes `r2g-services/dist/` to GitHub Pages:
+```bash
+git add .
+git commit -m "Update R2G site content"
+git push origin main
+```
+
+### B. Node.js VPS / Render / Railway / Fly.io (Full Backend + Persistence)
+Deploy the `r2g-services/` folder directly:
+* **Build Command**: `npm run build && npm run verify`
+* **Start Command**: `npm start`
+* **Port**: Reads `process.env.PORT` (defaults to `8000`).
+
+### C. Migrating to PostgreSQL / Supabase
+When ready to move beyond file-backed JSON (`backend/data.json`), use:
+* [prisma/schema.prisma](prisma/schema.prisma) (`npx prisma db push`), or
+* [backend/schema.sql](backend/schema.sql) (run directly in PostgreSQL / Supabase SQL Editor).
+
+---
+
+## 7. REST API Reference (`backend/server.js`)
+
+| Method | Endpoint | Purpose |
+| :--- | :--- | :--- |
+| `GET` | `/api/health` | Server health, active mode (`production` vs `development`), uptime |
+| `GET` | `/api/stats` | Aggregated KPI counts for events, artists, gallery media, inquiries |
+| `GET` / `POST` | `/api/events` | List events (supports `?status=CONFIRMED`) or create new event |
+| `PUT` / `DELETE` | `/api/events/:id` | Update event fields/status or delete event |
+| `GET` / `POST` | `/api/artists` | List roster artists or add new talent profile |
+| `PUT` / `DELETE` | `/api/artists/:id` | Update or remove artist profile |
+| `GET` / `POST` | `/api/gallery` | List showcase media or publish new media item |
+| `PUT` / `DELETE` | `/api/gallery/:id` | Update or remove gallery item |
+| `GET` / `POST` | `/api/inquiries` | List client leads or log a new inquiry |
+| `PUT` / `DELETE` | `/api/inquiries/:id` | Update lead status (`NEW` / `IN_PROGRESS` / `BOOKED` / `ARCHIVED`) or delete |
+| `GET` | `/api/inquiries/export-csv` | Download all leads as `r2g-leads-export.csv` |
+
+---
+
+## 8. Troubleshooting
+
+* **Port `8000` already in use**: Start on another port (`PORT=8080 npm start`) or inspect running processes (`lsof -i :8000`).
+* **3D logo shows fallback knot instead of GLB**: Ensure you are opening the site over `http://localhost:8000` or `https://...` (not `file://`, which blocks `GLTFLoader` XHR/fetch requests due to browser CORS policy).
+* **Changes to `public/` don't appear in production**: Re-run `npm run build` so `dist/` is regenerated, then hard-refresh your browser (`Cmd+Shift+R`).
+* **Admin edits on GitHub Pages only show on one device**: GitHub Pages is static-only (`STATIC EDGE · SYNC` mode) and saves edits in that browser's `localStorage`. For shared multi-user persistence across devices, host `backend/server.js` (or connect PostgreSQL/Supabase).

@@ -15,3 +15,4 @@ Thumbs.db
 __pycache__/
 assets/test_screenshot.png
 index.backup.html
+*.zip
